@@ -195,7 +195,7 @@ body.apresentando main{padding-bottom:60px}
     <p class="hint">Vai junto com os números para o agente KND explicar as variações.</p>
     <h5 class="so-pronto">Sumário</h5><nav id="indice"></nav>
     <p class="hint">Os arquivos são lidos só neste navegador. Nada é enviado para a internet.</p>
-    <p class="hint" style="opacity:.7">Versão 01/12/2026 17:20 · OPR modelo Excel</p>
+    <p class="hint" style="opacity:.7">Versão 01/12/2026 17:30 · OPR modelo Excel</p>
   </aside>
   <main>
     <div id="drop">
@@ -1094,7 +1094,7 @@ const KND = (() => {
     }
     for (const a of porArq.filter(a => a.ano && a.ano !== anoAtual)) {
       const ant = fonte.anteriores[a.ano] = { arquivo: a.arquivo };
-      for (const t of ['caixa', 'competencia', 'faturamento']) if (a.achados[t]) ant[t] = await pega(a.achados[t]);
+      for (const t of ['caixa', 'competencia', 'faturamento', 'bancos']) if (a.achados[t]) ant[t] = await pega(a.achados[t]);
     }
     for (const t in hist) fonte[t] = await pega(hist[t]);
     fonte.base = [];
