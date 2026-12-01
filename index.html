@@ -382,7 +382,7 @@ function login(){if(SERVER)return loginServer();
 
 function shell(){
   const u=me(),cs=myClients(),c=cli(),p=plan();
-  const nav=[['Estratégia',[['cadastro','Cadastro do cliente'],['canvas','Canvas'],['swot','SWOT'],['filo','Filosofia'],['bsc','Mapa BSC'],['ind','Indicadores'],['proj','Projetos','em breve'],['fech','Fechamento (upload)'],['rar','Apresentação (RAR)']]],['KND',[['painel','Painel KND'],['clientes','Clientes'],['usuarios','Usuários e dados']]]];
+  const nav=[['Estratégia',[['cadastro','Cadastro do cliente'],['canvas','Canvas'],['swot','SWOT'],['filo','Filosofia'],['bsc','Mapa BSC'],['ind','Indicadores'],['proj','Projetos','em breve'],['fech','RAR · fechamento'],['rar','RAR · apresentação']]],['KND',[['painel','Painel KND'],['clientes','Clientes'],['usuarios','Usuários e dados']]]];
   return `<div class="app"><div class="top"><div class="brand"><img class="logo" src="${LOGO}" alt="KND Aceleradora de resultados"><span>Estratégia</span></div>
   <select id="selCli" aria-label="Cliente">${cs.map(x=>`<option value="${x.id}" ${x.id===S.cli?'selected':''}>${esc(x.nome)}</option>`).join('')}</select>
   <select id="selPlan" aria-label="Plano">${(c?.planos||[]).map(x=>`<option value="${x.id}" ${x.id===S.plan?'selected':''}>${esc(x.nome)}</option>`).join('')}</select>
@@ -447,7 +447,7 @@ ind(){
 },
 fech(){
   const p=plan(),I=S.imp,withCode=p.ind.filter(i=>i.cod&&!kids(i).length);
-  return `<div class="head"><div><h1>Fechamento do mês</h1><p>Suba a planilha padrão de fechamento (a mesma da RAR). Cada indicador com código recebe o realizado automaticamente; os indicadores mestres somam os componentes.</p></div></div>
+  return `<div class="head"><div><h1>RAR · fechamento do mês</h1><p>Suba os fechamentos da RAR (o mês atual e os dois anos anteriores juntos). Cada indicador com código recebe o realizado automaticamente, e a apresentação da RAR é montada com os mesmos arquivos.</p></div></div>
   <div class="grid2"><div class="card"><h2>1. Enviar planilha</h2><p class="muted" style="font-size:14px;margin:6px 0 12px">Envie o fechamento do mês (base de envio KND). Para a RAR com comparativo, envie <b>junto</b> os fechamentos dos anos anteriores (o ano é lido do nome do arquivo, ex.: <i>10-2026</i>). Também aceita a planilha padrão (Código, Empresa, Descrição, jan a dez).</p>
    <label class="drop" id="drop" for="fx"><b>Escolher arquivo</b><br><span class="muted">ou arraste aqui</span></label><input id="fx" type="file" accept=".xlsx,.xls,.csv" multiple style="display:none">
    ${I?`<p style="margin:12px 0 0"><b>${esc(I.file)}</b>${I.kind?' · '+esc(I.kind):''}${I.antFile?` · ano anterior: <b>${esc(I.antFile)}</b>`:''}${S.raw?.[cli().id]?.length>1?` · ${S.raw[cli().id].length} arquivos guardados para a RAR`:''}: ${I.rows.length} linhas lidas, mês(es) fechados: ${I.months.map(k=>MES[k]).join(', ')||'nenhum'}.</p>${I.err?`<p class="warn">${esc(I.err)}</p>`:''}`:''}</div>
@@ -457,7 +457,7 @@ fech(){
    ${I.unused.length?`<details style="margin-top:12px"><summary>${I.unused.length} códigos desta planilha ainda sem indicador (use-os ao criar indicadores)</summary><div class="scroll" style="max-height:340px;overflow:auto"><table class="it2"><thead><tr><th>Código</th><th>Empresa</th><th>Descrição</th><th class="num">Último mês</th></tr></thead><tbody>${I.rows.filter(x=>I.unused.includes(x.code)).slice(0,600).map(x=>{const lm=I.months.at(-1);return `<tr><td><code style="font-size:12px">${esc(x.code)}</code></td><td>${esc(x.emp||'—')}</td><td class="nm">${esc(x.desc)}</td><td class="num">${lm==null||x.vals[lm]==null?'—':esc(Math.round(x.vals[lm]).toLocaleString('pt-BR'))}</td></tr>`}).join('')}</tbody></table></div></details>`:''}</div>`:''}
   ${I&&!I.err&&I.rows.some(x=>x.code.startsWith('FAT.'))?coreCard(I):''}
   <div class="card" style="margin-top:16px"><h2>Histórico de fechamentos</h2>${p.fech.length?`<div class="scroll"><table><thead><tr><th>Quando</th><th>Arquivo</th><th>Meses</th><th>Indicadores atualizados</th></tr></thead><tbody>${p.fech.slice().reverse().map(f=>`<tr><td>${esc(new Date(f.quando).toLocaleString('pt-BR'))}</td><td>${esc(f.arquivo)}</td><td>${esc(f.meses)}</td><td>${f.n}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Nenhum fechamento importado ainda.</p>'}
-  <p class="note">Próxima etapa: gerar a RAR (PDF/PPTX/OPR) a partir deste fechamento, com os FCAs como comentários.</p></div>`;
+  </div>`;
 },
 painel(){
   const cut=S.cut??'ult',rows=bench(cut),tot=k=>rows.reduce((a,r)=>a+(r[k]||0),0),nm=(r,i)=>S.anon?'Cliente '+String.fromCharCode(65+i):r.nome;
@@ -478,9 +478,9 @@ rar(){
   const grid=`<div class="list" style="margin:0">${MES.map((x,k)=>{const r=p.rars[k];return r?`<button class="chip" style="padding:6px 12px;cursor:pointer;background:var(--sea);border-color:var(--sky)" data-act="openArc" data-m="${k}"><b>${x}</b></button>`:`<span class="chip" style="padding:6px 12px;opacity:.45">${x}</span>`}).join('')}</div>`;
   if(S.arc!=null&&p.rars[S.arc]){const r=p.rars[S.arc];return `<div class="head"><div><h1>RAR de ${MES[S.arc]}/${p.ano}</h1><p>Arquivada em ${esc(new Date(r.quando).toLocaleString('pt-BR'))} por ${esc(r.por)}. Não muda se os dados forem alterados depois.</p></div><div class="row" style="flex:none;flex-wrap:wrap"><button class="btn" data-act="closeArc">Voltar</button><button class="btn pri" data-act="arcPrint">Imprimir / PDF</button></div></div><div class="card" style="margin-bottom:12px"><b>Apresentações do ano</b>${grid}</div><div id="arcBox" class="card" style="padding:0;overflow:hidden"><p class="muted" style="padding:16px">Carregando…</p></div>`}
   const has=S.raw?.[c.id]?.length;
-  return `<div class="head" style="margin-bottom:10px"><div><h1>Apresentação (RAR)</h1><p>Modelo de RAR da KND, alimentado pelo fechamento do cliente. O OPR em grade vem dos indicadores do plano.</p></div>
+  return `<div class="head" style="margin-bottom:10px"><div><h1>RAR · apresentação</h1><p>Modelo de RAR da KND, alimentado pelo fechamento do cliente. O OPR em grade vem dos indicadores do plano.</p></div>
    <div class="row" style="flex:none;flex-wrap:wrap"><button class="btn" data-act="oprCom">Comentários do OPR</button><button class="btn pri" data-act="arcRar">Arquivar apresentação</button></div></div>
-  <div class="card" style="margin-bottom:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><b>Apresentações do ano</b>${grid}<span id="rarSide" class="muted" style="font-size:13px">${has?`Arquivos do fechamento carregados: ${S.raw[c.id].map(f=>esc(f.name)).join(', ')}`:'Envie os arquivos em <b>Fechamento (upload)</b> (o mês e os anos anteriores juntos) ou direto no painel abaixo.'}</span></div>
+  <div class="card" style="margin-bottom:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><b>Apresentações do ano</b>${grid}<span id="rarSide" class="muted" style="font-size:13px">${has?`Arquivos do fechamento carregados: ${S.raw[c.id].map(f=>esc(f.name)).join(', ')}`:'Envie os arquivos em <b>RAR · fechamento</b> (o mês e os anos anteriores juntos) ou direto no painel abaixo.'}</span></div>
   <iframe id="rarFrame" src="rar.html" title="RAR" style="width:100%;height:calc(100vh - 250px);min-height:560px;border:1px solid var(--line);border-radius:12px;background:#fff" allow="fullscreen; clipboard-write"></iframe>`;
 },
 clientes(){
