@@ -195,7 +195,7 @@ body.apresentando main{padding-bottom:60px}
     <p class="hint">Vai junto com os números para o agente KND explicar as variações.</p>
     <h5 class="so-pronto">Sumário</h5><nav id="indice"></nav>
     <p class="hint">Os arquivos são lidos só neste navegador. Nada é enviado para a internet.</p>
-    <p class="hint" style="opacity:.7">Versão 01/12/2026 17:30 · OPR modelo Excel</p>
+    <p class="hint" style="opacity:.7">Versão 01/12/2026 17:40 · OPR modelo Excel</p>
   </aside>
   <main>
     <div id="drop">
@@ -2233,11 +2233,14 @@ if (typeof module !== 'undefined') module.exports = Charts;
     $('#deck').innerHTML = h;
     const secs = {}; document.querySelectorAll('.slide').forEach(s => (secs[s.dataset.secao] = secs[s.dataset.secao] || []).push(s));
     $('#indice').innerHTML = Object.entries(secs).map(([sec, arr]) => `<div class="isec">${esc(sec)}</div>${arr.map(s => `<a href="#${s.id}">${esc(s.dataset.titulo)}</a>`).join('')}`).join('');
-    document.querySelectorAll('[data-fca]').forEach(el => el.addEventListener('input', () => { ST.fca[el.dataset.fca] = el.innerText; }));
-    document.querySelectorAll('[data-ed]').forEach(el => el.addEventListener('input', () => { ST.edit[el.dataset.ed] = el.innerHTML; }));
+    document.querySelectorAll('[data-fca]').forEach(el => el.addEventListener('input', () => { ST.fca[el.dataset.fca] = el.innerText; rarSaveState(); }));
+    document.querySelectorAll('[data-ed]').forEach(el => el.addEventListener('input', () => { ST.edit[el.dataset.ed] = el.innerHTML; rarSaveState(); }));
     oprBind();
     if (document.body.classList.contains('apresentando')) irPara(atual);
   }
+  function rarKey() { const m = M(); return m ? [m.caixa ? m.caixa.cur : m.ano, m.ref] : null; }
+  function rarSaveState() { if (!window.KNDRarSave) return; const k = rarKey(); if (!k) return; clearTimeout(rarSaveState.t); rarSaveState.t = setTimeout(() => { try { window.KNDRarSave(k[0], k[1], { copilot: ST.copilot, edit: ST.edit, contexto: ST.contexto || '', fca: ST.fca }); } catch (e) { } }, 500); }
+  function rarLoadState() { if (!window.KNDRarLoad) return; const k = rarKey(); if (!k) return; try { const o = window.KNDRarLoad(k[0], k[1]); if (!o) return; ST.copilot = o.copilot || {}; ST.edit = o.edit || {}; ST.fca = o.fca || {}; if (o.contexto && !(ST.contexto || '').trim()) { ST.contexto = o.contexto; const el = $('#ctx-side'); if (el) { el.value = o.contexto; const n = $('#ctx-n'); if (n) n.textContent = `${o.contexto.length}/1500`; } } } catch (e) { } }
   function rerenderKeep() { const y = window.scrollY; render(); if (!document.body.classList.contains('apresentando')) window.scrollTo(0, y); }
 
   // ------------------------------------------------------------------ COPILOT
@@ -2372,6 +2375,7 @@ DADOS:
     txt = String(txt).replace(/```[a-z]*\n?/gi, '');
     let m, n = 0; while ((m = re.exec(txt))) { ST.copilot[m[1]] = m[2].replace(/\*\*/g, '').trim(); n++; }
     if (n) Object.keys(ST.edit).forEach(k => { if (/^(opr|dest)-/.test(k)) delete ST.edit[k]; });
+    if (n) rarSaveState();
     return n;
   }
 
@@ -2429,6 +2433,7 @@ DADOS:
   // ------------------------------------------------------------------ eventos
   const lerImagem = f => new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
   async function processar(files) {
+    try { if (window.KNDArquivos && !processar.silencio) window.KNDArquivos(files.filter(f => /\.(xls[xm]?|png|jpe?g|svg|webp)$/i.test(f.name))); } catch (e) { }
     const imgs = files.filter(f => /\.(png|jpe?g|svg|webp|gif)$/i.test(f.name)), planilhas = files.filter(f => /\.xls[xm]?$/i.test(f.name));
     if (imgs.length) {
       const novos = [];
@@ -2456,7 +2461,7 @@ DADOS:
       (m.caixa && m.caixa.avisos.length ? `<div class="st warn"><b>⚠ Conferência</b>${m.caixa.avisos.map(a => `<small>${esc(a)}</small>`).join('')}</div>` : '') +
       (erros.length ? `<div class="st warn"><b>⚠ Não consegui ler</b>${erros.map(a => `<small>${esc(a)}</small>`).join('')}</div>` : '');
     if (!m.caixa && !m.fat && !m.orc) { $('#deck').innerHTML = (m.bancos ? '<p class="vazio">Saldos bancários lidos ✓. Para montar os slides, solte junto o DFC/caixa, o orçado × realizado ou o faturamento do mês.</p>' : '<p class="vazio">Nenhuma das quatro fontes (DFC, competência, faturamento, bancos) foi reconhecida.</p>'); return; }
-    ST.aberto.clear(); ST.fechado.clear(); ST.edit = {};
+    ST.aberto.clear(); ST.fechado.clear(); ST.edit = {}; ST.copilot = {}; rarLoadState();
     if (m.orc) ['mes', 'acum'].forEach(md => Object.keys(m.orc.n1).forEach(k => ST.aberto.add('orc' + k + md)));
     document.body.classList.add('pronto');
     if (m.caixa) document.title = `KND · ${m.cliente || 'Relatório'} · ${refTxt()}`;
@@ -2545,7 +2550,7 @@ DADOS:
       if (/\[MANCHETE\]/.test(v)) return $('#cp-aplicar').click();
       $('#cp-msg').innerHTML = `<span class="alerta">O que foi colado não é a análise${v.length < 40 ? ` ("${esc(v)}")` : ''}. O botão de copiar do Copilot às vezes falha: na resposta do agente, selecione o texto com o mouse (do [MANCHETE] até o fim), aperte Ctrl+C e cole aqui de novo.</span>`;
     }, 50));
-    $('#cp-aplicar').onclick = () => { const n = aplicarResposta($('#cp-resposta').value); if (n === -1) { $('#cp-msg').textContent = 'Isto são os DADOS que vão para o agente, não a resposta dele. Cole no Copilot, aguarde a resposta e cole aqui o bloco que ele devolver.'; return; } $('#cp-msg').textContent = n ? `✓ ${n} blocos aplicados ao OPR e aos Destaques.` : 'Não encontrei os marcadores [MANCHETE], [RECEITA]… na resposta.'; if (n) { rerenderKeep(); fecharEMostrar(n); } };
+    $('#cp-aplicar').onclick = () => { const n = aplicarResposta($('#cp-resposta').value); if (n === -1) { $('#cp-msg').textContent = 'Isto são os DADOS que vão para o agente, não a resposta dele. Cole no Copilot, aguarde a resposta e cole aqui o bloco que ele devolver.'; return; } $('#cp-msg').textContent = n ? `✓ ${n} blocos aplicados ao OPR e aos Destaques.` : 'Não encontrei os marcadores [MANCHETE], [RECEITA]… na resposta.'; if (n) { rerenderKeep(); fecharEMostrar(n); rarSaveState(); } };
     $('#btn-pdf').onclick = baixarPDF;
     // ditado do contexto: Chrome, Edge e Safari usam o reconhecimento de voz do navegador;
     // Brave, Opera e Firefox não têm esse serviço → usamos o ditado do próprio sistema (Windows + H / Mac: Fn Fn)
@@ -2578,7 +2583,7 @@ DADOS:
         try { rec.start(); btn.classList.add('on'); btn.textContent = '■ Parar de gravar'; $('#mic-dica').textContent = ''; } catch (err) { rec = null; ditadoSistema(''); }
       };
     })();
-    $('#ctx-side').addEventListener('input', e => { ST.contexto = e.target.value; $('#ctx-n').textContent = `${e.target.value.length}/1500`; if (ST.M && ST.M.caixa) { atualizarPacote(); rerenderKeep(); } });
+    $('#ctx-side').addEventListener('input', e => { ST.contexto = e.target.value; rarSaveState(); $('#ctx-n').textContent = `${e.target.value.length}/1500`; if (ST.M && ST.M.caixa) { atualizarPacote(); rerenderKeep(); } });
     $('#cfg-cliente').addEventListener('change', e => { ST.nomeCliente = e.target.value.trim(); if (ST.M) { ST.M.cliente = ST.nomeCliente; rerenderKeep(); } });
     document.querySelectorAll('.in-logo').forEach(inp => inp.addEventListener('change', async () => {
       const fs = [...inp.files]; if (!fs.length) return;
@@ -2611,7 +2616,7 @@ DADOS:
       tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.clientY + 14) + 'px';
     });
   }
-  window.KNDApp = { processar, ST, pacote, aplicarResposta, rerender: () => { if (ST.M) rerenderKeep(); } };
+  window.KNDApp = { processarSilencio: async fs => { processar.silencio = true; try { await processar(fs); } finally { processar.silencio = false; } }, processar, ST, pacote, aplicarResposta, rerender: () => { if (ST.M) rerenderKeep(); } };
   document.addEventListener('DOMContentLoaded', init);
 })();
 </script>
