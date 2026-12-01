@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KND Estratégia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* VOICE work tool for consultants, calm and dense, shipped-product feel
+   IDEA KND brand: navy frame with the sky-blue chevrons pointing forward (aceleradora de resultados)
+   PICTURE the live Canvas board and the SWOT quadrants with their scored weights
+   COLOUR KND navy #1a3763 frame and primary, sky #6cc8f0 accent, white workspace
+   TYPE Montserrat titles (geometric like the logo) + Source Sans 3 text
+   LAYOUT navy top bar with logo, left rail nav, workspace; phone: rail becomes a top scroller */
+:root{color-scheme:light dark;--navy:#1a3763;--sky:#6cc8f0;--bg:light-dark(#f3f6fa,#0b1830);--panel:light-dark(#ffffff,#132a4d);--ink:light-dark(#14233d,#e8eef7);--mute:light-dark(#5a6a80,#a3b3c9);--line:light-dark(#dde4ee,#24406a);--sea:light-dark(#e3f3fb,#173a63);--acc:light-dark(#1a3763,#6cc8f0);--onacc:light-dark(#ffffff,#0b1830);--F:light-dark(#1f8a4c,#4cc985);--W:light-dark(#c8371f,#ff7a63);--O:light-dark(#1d6fb8,#5fb0f2);--T:light-dark(#b96d00,#f2ab3c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Source Sans 3',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Montserrat,system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(26px,3vw,34px)}
+h2{font-size:20px}
+h3{font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+label{display:block;font-size:13px;color:var(--mute);margin:0 0 4px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:9px 14px;min-height:40px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:13px}
+.btn.ghost{background:none;border-color:transparent}
+.muted{color:var(--mute)}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100%}
+.top{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:8px max(2vw,16px);background:var(--navy);color:#fff}
+.top select{background:#24467a;border-color:#3a5d92;color:#fff}
+.top .muted{color:#b9c8de}
+.top .btn.ghost{color:#fff}
+.logo{height:40px;width:auto;display:block}
+.brand{display:flex;align-items:center;gap:12px;font-family:Montserrat,sans-serif;font-weight:700;font-size:16px;margin-right:auto}
+.brand span{border-left:1px solid #3a5d92;padding-left:12px;color:var(--sky)}
+.top select{width:auto;min-width:150px;padding:6px 10px}
+.who{display:flex;align-items:center;gap:8px;font-size:13px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--sky);color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:12px}
+nav{border-right:1px solid var(--line);padding:16px 10px;overflow:auto;background:var(--bg)}
+nav b{display:block;font-size:12px;color:var(--mute);margin:14px 10px 6px;font-weight:600}
+nav button{display:flex;width:100%;justify-content:space-between;align-items:center;border:0;background:none;text-align:left;padding:9px 10px;border-radius:8px;cursor:pointer;min-height:40px}
+nav button:hover{background:var(--line)}
+nav button.on{background:var(--acc);color:var(--onacc);font-weight:600}
+nav button:disabled{opacity:.45;cursor:default;background:none}
+nav small{font-size:11px}
+main{overflow:auto;padding:22px max(2.5vw,16px) 48px}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.head p{margin:6px 0 0;color:var(--mute);max-width:68ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px}
+.list{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px;background:var(--bg)}
+.chip button{border:0;background:none;cursor:pointer;width:26px;height:26px;border-radius:50%;color:var(--mute)}
+.chip button:hover{background:var(--line)}
+.row{display:flex;gap:8px;align-items:flex-end}
+.row>*{flex:1}
+.row>.btn{flex:none}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+/* login */
+.login{min-height:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.map{background:var(--navy);position:relative;overflow:hidden;min-height:260px}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.lform{padding:clamp(24px,6vw,72px);display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:520px}
+.users{display:grid;gap:8px}
+.ucard{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel);cursor:pointer;text-align:left;min-height:56px}
+.ucard.on{border-color:var(--sky);box-shadow:0 0 0 2px var(--sky)}
+.ucard small{display:block;color:var(--mute);font-size:13px}
+/* canvas */
+.cv{display:grid;gap:10px;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-areas:"pc ac pv rel seg" "pc rc pv can seg" "cus cus cus rec rec"}
+.blk{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.blk header{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.blk h3{font-size:14px}
+.add{width:30px;height:30px;border-radius:8px;border:0;background:var(--acc);color:var(--onacc);font-size:18px;cursor:pointer;flex:none}
+.it{border:0;border-radius:9px;padding:10px;text-align:left;cursor:pointer;color:#13242e;display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+.it:hover{filter:brightness(.96)}
+.sc{align-self:flex-start;font-size:12px;border:1px solid rgba(19,36,46,.45);border-radius:6px;padding:0 7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cus{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));display:grid}
+/* swot */
+.swot{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.quads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.q>header{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;color:#fff;gap:8px}
+.q>header h3{font-size:15px}
+.q>header small{opacity:.9;font-size:13px;white-space:nowrap}
+.div{font-size:12px;font-weight:600;color:var(--mute);padding:10px 12px 2px}
+.si{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left}
+.si:hover{background:var(--bg)}
+.si.off{opacity:.45}
+.si span small{display:block;color:var(--mute);font-size:12px}
+.bar{height:18px;background:var(--line);border-radius:5px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:5px}
+.bar em{position:absolute;right:6px;top:0;font-style:normal;font-size:12px;font-weight:800;line-height:18px;font-variant-numeric:tabular-nums}
+.empty{padding:14px 12px;color:var(--mute);font-size:14px}
+.side{display:flex;flex-direction:column;gap:12px;position:sticky;top:0}
+.fav{font-size:clamp(44px,6vw,64px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.meter{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px;margin-top:8px}
+.meter .bar{height:12px}
+.meter b{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(10,20,26,.5);display:flex;justify-content:flex-end;z-index:9}
+.dlg{background:var(--panel);width:min(640px,100%);height:100%;display:flex;flex-direction:column}
+.dlg>header,.dlg>footer{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dlg>footer{border-top:1px solid var(--line);border-bottom:0}
+.dlg>div{padding:18px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:14px}
+.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.swatches{display:flex;gap:8px}
+.sw{width:40px;height:40px;border-radius:9px;border:2px solid transparent;cursor:pointer}
+.sw.on{border-color:var(--ink)}
+.links{border:1px solid var(--line);border-radius:10px;max-height:300px;overflow:auto}
+.links h4{margin:0;padding:8px 12px 2px;font-size:12px;color:var(--mute)}
+.links label{display:flex;gap:10px;align-items:center;padding:6px 12px;color:var(--ink);font-size:14px;margin:0;cursor:pointer}
+.links input{width:18px;height:18px}
+.pw{font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.tog{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);margin:0}
+.tog input{width:18px;height:18px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);font-size:14px}
+th{font-size:12px;color:var(--mute);font-weight:600}
+.scroll{overflow-x:auto}
+.vis{background:var(--navy);color:#fff;border-radius:12px;padding:16px 18px;margin-bottom:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
+.vis b{font-family:Montserrat,sans-serif;color:var(--sky);font-size:13px}
+.prow{display:grid;grid-template-columns:220px minmax(0,1fr);border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:10px;overflow:hidden}
+.plab{background:var(--sea);padding:12px;display:flex;flex-direction:column;gap:8px;justify-content:center}
+.plab h3{font-size:15px}
+.ptools{display:flex;gap:2px;flex-wrap:wrap}
+.ptools .btn{min-height:30px;padding:2px 8px;font-size:13px}
+.objs{display:flex;flex-wrap:wrap;gap:10px;padding:12px;align-items:stretch}
+.obj{width:210px;border:1px solid var(--line);border-left:6px solid var(--fc,var(--line));border-radius:10px;background:var(--bg);padding:10px 12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+.obj small{color:var(--mute);font-weight:400;font-size:13px}
+.obj.newo{border-style:dashed;border-left-width:1px;color:var(--mute);justify-content:center;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--fc,var(--line));flex:none}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin:6px 0 14px}
+.legend .pill{font-weight:400}
+.it2{width:100%;border-collapse:collapse}
+.it2 th,.it2 td{padding:6px 6px;font-size:13px;white-space:nowrap}
+.it2 td.nm{white-space:normal;min-width:200px}
+.it2 td.nm button{border:0;background:none;padding:0;text-align:left;font-weight:600;cursor:pointer;color:var(--ink);font-size:14px}
+.it2 td.nm small{display:block;color:var(--mute)}
+.it2 .num{text-align:right;font-variant-numeric:tabular-nums}
+.mc{width:46px;height:30px;border-radius:6px;border:1px solid var(--line);background:var(--fcb,transparent);cursor:pointer;font-size:12px;font-weight:700;position:relative;color:var(--ink);font-variant-numeric:tabular-nums}
+.mc.has{border-color:transparent;color:#fff}
+.mc .fx{position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:var(--navy);color:#fff;font-size:10px;line-height:16px;border:1px solid #fff}
+.ogrp{margin:18px 0 6px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ogrp h3{font-size:15px}
+.mgrid{display:grid;grid-template-columns:60px minmax(0,1fr) minmax(0,1fr) 70px 40px;gap:6px 8px;align-items:center;font-size:14px}
+.mgrid input{padding:6px 8px}
+.mgrid .h{font-size:12px;color:var(--mute)}
+.kid td.nm{padding-left:calc(6px + var(--dp,1)*22px)}
+.kid td.nm button{font-weight:400}
+.sgn{display:inline-block;width:18px;font-weight:800;color:var(--acc)}
+.mst{font-size:11px;font-weight:700;background:var(--sea);color:var(--ink);border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;background:var(--panel)}
+.drop.on{border-color:var(--sky);background:var(--sea)}
+.ok{color:var(--F);font-weight:700}
+.warn{color:var(--W);font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tile b{display:block;font-family:Montserrat,sans-serif;font-size:clamp(22px,2.4vw,28px);font-variant-numeric:tabular-nums;line-height:1.15;margin-top:4px}
+.tile small{color:var(--mute);font-size:13px}
+.hb{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;margin:7px 0}
+.hb .tr{height:20px;background:var(--line);border-radius:5px;position:relative;overflow:hidden}
+.hb .tr i{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--acc)}
+.hb .tr i.neg{background:var(--W)}
+.hb .tr s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.hb b{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}
+.hb span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:16px}
+.filo textarea{min-height:110px}
+.cat label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);color:var(--ink);font-size:14px;margin:0}
+.cat input{width:18px;height:18px;margin-top:2px}
+.cat small{display:block;color:var(--mute)}
+@media(max-width:1100px){.cv{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"pc ac" "rc pv" "rel can" "seg seg" "cus rec"}.swot{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media(max-width:760px){.prow{grid-template-columns:minmax(0,1fr)}.obj{width:100%}.mgrid{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 56px 32px}.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}nav{display:flex;gap:4px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}nav b{display:none}nav button{width:auto;flex:none;white-space:nowrap}nav small{display:none}.login{grid-template-columns:minmax(0,1fr)}.map{min-height:200px}.quads{grid-template-columns:minmax(0,1fr)}.cv{grid-template-columns:minmax(0,1fr);grid-template-areas:"pc" "ac" "rc" "pv" "rel" "can" "seg" "cus" "rec"}.f3{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.dlg{animation:sl .18s ease-out}@keyframes sl{from{transform:translateX(30px);opacity:.6}}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const KEY='knd-estrategia-v2';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BLOCKS=[['pc','Parceiros-chave'],['ac','Atividades-chave'],['rc','Recursos-chave'],['pv','Proposta de valor'],['rel','Relacionamento com clientes'],['can','Canais'],['seg','Segmentos de clientes'],['cus','Estrutura de custos'],['rec','Fontes de receita']];
+const BHELP={pc:'Há alguma parceria que pode ser estratégica para o negócio?',ac:'Quais atividades são essenciais para entregar a proposta de valor?',rc:'Quais recursos sustentam o modelo?',pv:'Que valor entregamos ao cliente?',rel:'Como nos relacionamos com cada segmento?',can:'Por onde chegamos ao cliente?',seg:'Para quem criamos valor?',cus:'Quais são os custos mais relevantes?',rec:'Como o negócio gera receita?'};
+const COLORS=['#8fb8de','#9fd49b','#9fd8e8','#e89894','#f5cd94'];
+const FAT={F:['Forças','Interno',1,'var(--F)'],W:['Fraquezas','Interno',-1,'var(--W)'],O:['Oportunidades','Externo',1,'var(--O)'],T:['Ameaças','Externo',-1,'var(--T)']};
+const LI=['Sem intensidade','Pouco intenso','Intenso','Muito intenso','Extremamente intenso'];
+const LA=['Pode esperar','Pouco urgente','Urgente','Muito urgente','Imediatamente'];
+const LT=['Não irá mudar','Muda a longo prazo','Muda a médio prazo','Muda a curto prazo','Muda imediatamente'];
+const ROLE={admin:'Administrador KND',consultor:'Consultor KND',gestor:'Gestor do cliente'};
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const TIPO={brl:'Monetário (R$)',pct:'Percentual (%)',num:'Numérico'};
+const CONS={soma:'Soma dos meses',media:'Média dos meses',ultimo:'Último mês informado'};
+const PERSP0=()=>['Financeira','Clientes','Processos internos','Aprendizado e crescimento'].map(n=>({id:uid(),nome:n}));
+const CAT=[
+ ['Financeira','Faturamento líquido','brl','maior','soma','FAT.TOTAL_LIQUIDO'],
+ ['Financeira','Saldo de caixa (bancos + aplicações)','brl','maior','ultimo','SALDO.BANCOS'],
+ ['Financeira','EBITDA','brl','maior','soma','DRE.EBITDA'],
+ ['Financeira','Margem de contribuição','pct','maior','media','=DRE.MARGEM_DE_CONTRIBUICAO/DRE.RECEITAS'],
+ ['Financeira','Despesa variável sobre a receita','pct','menor','media','=DRE.DESPESAS_VARIAVEIS/DRE.RECEITAS'],
+ ['Financeira','Despesa fixa sobre a receita','pct','menor','media','=DRE.DESPESAS_FIXAS/DRE.RECEITAS'],
+ ['Financeira','EBITDA sobre a receita','pct','maior','media','=DRE.EBITDA/DRE.RECEITAS'],
+ ['Financeira','Fluxo de caixa retido','brl','maior','soma','DFC.FLUXO_DE_CAIXA_RETIDO'],
+ ['Financeira','Investimentos (CAPEX)','brl','menor','soma','DRE.SAIDAS_INVESTIMENTOS'],
+ ['Pessoas','Headcount','num','menor','ultimo','OPER.HEADCOUNT'],
+ ['Pessoas','Horas extras','num','menor','soma','OPER.HORAS_EXTRAS'],
+ ['Pessoas','Turnover','pct','menor','media','OPER.TURNOVER'],
+ ['Pessoas','Despesa com pessoal sobre a receita','pct','menor','media','=DRE.DESPESAS_COM_PESSOAL/DRE.RECEITAS']];
+const nz=x=>x===''||x==null||isNaN(+x)?null:+x;
+function att(ind,meta,real){if(meta==null||real==null)return null;if(ind.pol==='maior')return meta===0?null:real/meta*100;return real===0?(meta>=0?150:null):meta/real*100}
+let CP=null;
+const kids=i=>(CP?.ind||[]).filter(x=>x.pai===i.id);
+function mv(i,k,d=0){const ks=d<6?kids(i):[];if(!ks.length)return {meta:nz(i.meses[k].meta),real:nz(i.meses[k].real)};
+  let meta=null,real=null;ks.forEach(c=>{const x=mv(c,k,d+1),sg=c.sinal==='-'?-1:1;if(x.meta!=null)meta=(meta||0)+sg*x.meta;if(x.real!=null)real=(real||0)+sg*x.real});return {meta:meta??nz(i.meses[k].meta),real}}
+function ytd(ind){const ms=MES.map((_,k)=>({i:k,...mv(ind,k)})).filter(m=>m.real!=null);if(!ms.length)return null;
+  let meta,real;if(ind.cons==='soma'){meta=ms.some(m=>m.meta!=null)?ms.reduce((a,m)=>a+(m.meta||0),0):null;real=ms.reduce((a,m)=>a+m.real,0)}else if(ind.cons==='media'){const mm=ms.filter(m=>m.meta!=null);meta=mm.length?mm.reduce((a,m)=>a+m.meta,0)/mm.length:null;real=ms.reduce((a,m)=>a+m.real,0)/ms.length}else{const l=ms[ms.length-1];meta=l.meta;real=l.real}
+  return {meta,real,att:att(ind,meta,real)}}
+const cap=x=>Math.max(0,Math.min(120,x));
+const avg=a=>{a=a.filter(x=>x!=null);return a.length?a.reduce((s,x)=>s+cap(x),0)/a.length:null};
+const objPerf=(p,o)=>{CP=p;return avg(p.ind.filter(i=>i.obj===o.id&&!i.pai).map(i=>ytd(i)?.att))};
+const perPerf=(p,pe)=>avg(p.obj.filter(o=>o.persp===pe.id).map(o=>objPerf(p,o)));
+const farol=(x,tol=10)=>x==null?'var(--line)':x>=100?'var(--F)':x>=100-tol?'#e0a800':'var(--W)';
+const pctT=x=>x==null?'—':Math.round(x)+'%';
+function fmt(v,ind){if(v==null)return '—';if(ind.tipo==='pct')return v.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';if(ind.tipo==='brl'){const a=Math.abs(v);return 'R$ '+(a>=1e6?(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:2})+' mi':a>=1e4?(v/1e3).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':v.toLocaleString('pt-BR',{maximumFractionDigits:0}))}return v.toLocaleString('pt-BR',{maximumFractionDigits:1})}
+function norm(p){p.filo??={negocio:'',proposito:'',missao:'',visao:'',valores:[],fcs:[]};p.persp??=PERSP0();p.obj??=[];p.ind??=[];p.fech??=[];p.ind.forEach(i=>{i.pai??='';i.sinal??='+'});return p}
+const newInd=o=>({id:uid(),nome:'',pai:'',sinal:'+',obj:o||'',divisao:'',empresa:'',tipo:'num',pol:'maior',cons:'soma',tol:10,cod:'',meses:MES.map(()=>({meta:'',real:''})),fca:{}});
+
+function seed(){
+  const c=(b,n,cor)=>({id:uid(),bloco:b,nome:n,desc:'',cor});
+  const cv=[c('pc','Consultores de beleza',0),c('pc','Fornecedores',0),c('pc','Franqueados',0),c('ac','Desenvolvimento de produtos',2),c('ac','Produção de cosméticos',2),c('ac','Gestão de franquias',2),c('rc','Fábricas',1),c('rc','Centros de distribuição',1),c('rc','Centro de P&D',1),c('rc','Rede de lojas',1),c('pv','Preços acessíveis',1),c('pv','Produtos de qualidade',1),c('pv','Marca abrangente',1),c('pv','Customização de produtos',3),c('rel','Site SAC',4),c('rel','Redes sociais',4),c('rel','Clube de relacionamento',4),c('can','E-commerce',3),c('can','Lojas físicas',3),c('can','Venda direta',3),c('can','Call center',3),c('seg','Mulheres acima de 15 anos',0),c('seg','Classes B e C',0),c('seg','Homens acima de 18 anos',0),c('cus','Logística',4),c('cus','Infraestrutura',4),c('cus','Funcionários',4),c('cus','P&D de produtos',4),c('rec','Comissão sobre vendas',4),c('rec','Venda de franquias',4),c('rec','Venda de ativos',4)];
+  const by=n=>cv.find(x=>x.nome===n).id;
+  const dv=['P&D','Comercial','Logística','Marketing','Novos negócios','Produção','Geral'].map(n=>({id:uid(),nome:n}));
+  const d=n=>dv.find(x=>x.nome===n).id;
+  const s=(f,n,i,a,t,div,links)=>({id:uid(),fator:f,nome:n,i,a,t,divisao:d(div),vigencia:'2024-01-01',ativo:true,canvas:links.map(by)});
+  const sw=[
+    s('F','Setor de P&D bem desenvolvido',2,2,3,'P&D',['Desenvolvimento de produtos','Fábricas']),
+    s('F','Programa de fidelidade com revendedoras',4,4,3,'Comercial',['Consultores de beleza','Marca abrangente','Clube de relacionamento']),
+    s('F','Produtos acessíveis',4,3,3,'Comercial',['Produtos de qualidade','Clube de relacionamento','Classes B e C','Comissão sobre vendas']),
+    s('W','Custo alto com logística e distribuição',3,3,2,'Logística',['Logística']),
+    s('W','Imagem antiquada e tradicional',2,3,2,'Marketing',['Lojas físicas','Venda direta','Classes B e C']),
+    s('W','Resistência da força de venda',3,4,3,'Comercial',['Venda direta']),
+    s('O','Dólar em alta favorece as exportações',4,3,4,'Novos negócios',['Centros de distribuição']),
+    s('O','Aumento do consumo de produtos de beleza',4,4,5,'Comercial',['Consultores de beleza','Desenvolvimento de produtos','Produção de cosméticos','E-commerce','Venda direta','P&D de produtos','Comissão sobre vendas']),
+    s('T','Novos entrantes: Jequiti, Hinode, Eudora',5,5,5,'Geral',['Franqueados','Produção de cosméticos','Gestão de franquias','Rede de lojas','Preços acessíveis','Marca abrangente','Redes sociais','Lojas físicas','Venda direta']),
+    s('T','Crise macroeconômica: alta do custo dos insumos',3,3,4,'Produção',['Centro de P&D','Venda direta','Venda de franquias']),
+    s('T','Customização pelos concorrentes',4,3,3,'Comercial',['Desenvolvimento de produtos','Customização de produtos','Venda de franquias'])];
+  const ps=PERSP0(),P=n=>ps.find(x=>x.nome===n).id,swid=n=>sw.find(x=>x.nome.startsWith(n)).id;
+  const ob=(pe,n,links=[])=>({id:uid(),persp:P(pe),nome:n,desc:'',swot:links.map(swid)});
+  const obj=[ob('Financeira','Aumentar o lucro em 40%',['Aumento do consumo']),ob('Financeira','Reduzir custos de vendas em 25%',['Custo alto com logística','Crise macroeconômica']),ob('Clientes','Aumentar a carteira de clientes em 10%',['Programa de fidelidade']),ob('Clientes','Crescer 15% de participação no mercado',['Novos entrantes','Dólar em alta']),ob('Processos internos','Sistematizar os processos'),ob('Aprendizado e crescimento','Capacitar e motivar a equipe',['Resistência da força de venda']),ob('Aprendizado e crescimento','Estabelecer participação nos lucros'),ob('Aprendizado e crescimento','3 cursos por ano na plataforma de conhecimento')];
+  const O=n=>obj.find(x=>x.nome.startsWith(n)).id;
+  const mk=(o,n,tipo,pol,cons,meta,real,fca={})=>({...newInd(O(o)),nome:n,tipo,pol,cons,divisao:d('Comercial'),meses:MES.map((_,i)=>({meta:Array.isArray(meta)?meta[i]:meta,real:real[i]??''})),fca});
+  const ind=[
+   mk('Aumentar o lucro','Lucro líquido','brl','maior','soma',1200000,[1050000,1180000,1300000,1220000,1150000,1310000]),
+   mk('Reduzir custos','Custo de vendas sobre a receita','pct','menor','media',18,[21,20,19.5,19,18.4,18.1]),
+   mk('Crescer 15%','Receita de vendas de perfumes','brl','maior','soma',2000000,[1600000,1900000,2100000,2050000,2200000,2300000],{0:{fato:'Baixas vendas no mês de janeiro.',causa:'Sazonalidade pós-festas: o público começa o ano com impostos e renovações.',acao:'Campanhas de vendas',resp:'Leandro Peguini',prazo:'2024-02-29'}}),
+   mk('Crescer 15%','Vendas no exterior','brl','maior','soma',500000,[380000,460000,520000,510000,540000,495000],{0:{fato:'Abaixo do orçado.',causa:'Pedidos no pipeline travados em cotação e câmbio; previsão de entrada em fevereiro.',acao:'',resp:'',prazo:''}}),
+   {...mk('Crescer 15%','Receita total de vendas','brl','maior','soma','',[]),id:'idpi_rec'},
+   mk('Aumentar a carteira','Clientes ativos','num','maior','ultimo',[10000,10080,10170,10250,10330,10420,10500,10580,10670,10750,10830,11000],[9950,10040,10100,10260,10310,10450]),
+   mk('Capacitar','Horas de treinamento por colaborador','num','maior','soma',4,[2,3,5,4,4,6])];
+  ind.filter(x=>x.nome.startsWith('Receita de vendas de perfumes')||x.nome.startsWith('Vendas no exterior')).forEach(x=>x.pai='idpi_rec');
+  const filo={negocio:'Empresa de cosméticos, dermocosméticos, perfumes e higiene pessoal',proposito:'Vender produtos de beleza como cosméticos, dermocosméticos, maquiagens e perfumes para públicos de todas as classes sociais.',missao:'Pesquisa e desenvolvimento com alta tecnologia e uma história de gerações focada em produzir cosméticos, perfumes e produtos de beleza para trazer o que existe de melhor em você.',visao:'Ser a maior empresa de produtos de beleza do mundo, com práticas e filosofias inovadoras de desenvolvimento, produção e relacionamento com o cliente, sendo ecológica e socialmente responsável.',valores:['Honestidade','Respeito ao meio ambiente','Inovação','Relacionamento verdadeiro com o cliente','Bem-estar','Saúde'].map(n=>({id:uid(),nome:n})),fcs:['Inovação tecnológica','Pesquisa e desenvolvimento','Pesquisa com o cliente','Tendências'].map(n=>({id:uid(),nome:n}))};
+  const idpi={id:'idpi',nome:'IDPI (demonstração)',segmento:'Cosméticos e higiene pessoal',empresas:[{id:uid(),nome:'IDPI'}],divisoes:dv,planos:[{id:uid(),nome:'Plano 2024',ano:2024,canvas:cv,swot:sw,filo,persp:ps,obj,ind}]};
+  const bio={id:'biofarm',nome:'Biofarm',segmento:'Saúde animal',empresas:['Biofarm','Farmavet','NMR Vet'].map(n=>({id:uid(),nome:n})),divisoes:['Diretoria','Comercial','Produção','Qualidade e regulatório','Suprimentos','Financeiro','Pessoas'].map(n=>({id:uid(),nome:n})),planos:[norm({id:uid(),nome:'Plano 2027',ano:2027,canvas:[],swot:[]})]};
+  return {v:1,clientes:[idpi,bio],users:[
+    {id:'u1',nome:'Leandro Peguini',papel:'admin',clientes:[]},
+    {id:'u2',nome:'Consultor KND',papel:'consultor',clientes:['biofarm','idpi']},
+    {id:'u3',nome:'Gestor Biofarm',papel:'gestor',clientes:['biofarm']}]};
+}
+/* storage layer: swap these two functions for Supabase later */
+const Store={load(){try{const t=localStorage.getItem(KEY);if(t)return JSON.parse(t)}catch(e){}return seed()},save(db){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}};
+
+/* ===== Servidor (Supabase). Sem chave, o sistema funciona no modo local (navegador). ===== */
+const SB_URL='https://egvodyecfrdsegwupabx.supabase.co';
+const SB_KEY='sb_publishable_naK0eqYVYVScKy8bgyJj0w_dsp2eaeE';
+const SERVER=!!(SB_KEY&&window.supabase&&window.supabase.createClient);
+const sb=SERVER?window.supabase.createClient(SB_URL,SB_KEY):null;
+let synced={},syncT=null,syncState='';
+function setSync(t){syncState=t;const el=document.getElementById('sync');if(el)el.textContent=t}
+async function syncNow(){if(!SERVER||!S.user)return;setSync('Salvando…');try{
+  for(const c of db.clientes){const j=JSON.stringify(c);if(synced[c.id]===j)continue;
+    const row={dados:c,atualizado_em:new Date().toISOString(),atualizado_por:S.user};
+    const r=synced[c.id]!==undefined?await sb.from('clientes').update(row).eq('id',c.id):await sb.from('clientes').insert({id:c.id,...row});
+    if(r.error)throw r.error;synced[c.id]=j}
+  for(const id of Object.keys(synced))if(!db.clientes.find(c=>c.id===id)){const r=await sb.from('clientes').delete().eq('id',id);if(r.error)throw r.error;delete synced[id]}
+  setSync('Tudo salvo')}catch(e){setSync('Erro ao salvar: '+(e.message||e))}}
+async function loadServer(uid){
+  const pr=await sb.from('profiles').select('*').eq('id',uid).single();if(pr.error)throw pr.error;
+  const adm=pr.data.papel==='admin';
+  const ps=adm?(await sb.from('profiles').select('*').order('criado_em')).data||[]:[pr.data];
+  const ac=(await sb.from('acessos').select('*')).data||[];
+  const cs=await sb.from('clientes').select('id,dados');if(cs.error)throw cs.error;
+  db={v:2,clientes:cs.data.map(r=>r.dados),users:ps.map(p=>({id:p.id,nome:p.nome||p.email,email:p.email,papel:p.papel,clientes:ac.filter(a=>a.user_id===p.id).map(a=>a.cliente_id)}))};
+  synced={};cs.data.forEach(r=>synced[r.id]=JSON.stringify(r.dados));S.user=uid;S.cli=null;S.plan=null;S.view='clientes';setSync('Tudo salvo')}
+let db=SERVER?{v:2,clientes:[],users:[]}:Store.load();
+const S={user:null,cli:null,plan:null,view:'swot',pick:'u1',modal:null};
+const save=()=>{if(SERVER){clearTimeout(syncT);setSync('Alterações pendentes…');syncT=setTimeout(syncNow,700)}else Store.save(db);render()};
+const me=()=>db.users.find(u=>u.id===S.user);
+const myClients=()=>{const u=me();return u.papel==='admin'?db.clientes:db.clientes.filter(c=>u.clientes.includes(c.id))};
+const cli=()=>db.clientes.find(c=>c.id===S.cli);
+const plan=()=>{const p=cli()?.planos.find(p=>p.id===S.plan);if(p){norm(p);CP=p}return p};
+const peso=s=>s.i*s.a*s.t;
+const score=(p,id)=>p.swot.filter(s=>s.ativo&&s.canvas.includes(id)).reduce((a,s)=>a+FAT[s.fator][2]*peso(s),0);
+const sum=(p,f)=>p.swot.filter(s=>s.ativo&&s.fator===f).reduce((a,s)=>a+peso(s),0);
+const sg=n=>n>0?'+'+n:String(n);
+const ini=n=>n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+
+const LOGO='data:image/png;base64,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';
+const MAPSVG=`<svg viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <rect width="600" height="600" fill="#1a3763"/>
+  <path d="M60 120 C180 60 330 90 420 150 S560 300 540 420 S380 560 250 540 S70 470 60 360 S0 180 60 120Z" fill="#203f70"/>
+  ${[0,1,2,3,4].map(k=>`<path d="M${110+k*22} ${160+k*20} C${210} ${110+k*24} ${340} ${140+k*18} ${400+k*6} ${200+k*14} S${500-k*14} ${320} ${470-k*20} ${410-k*8} S${300} ${500-k*22} ${220+k*8} ${470-k*18} S${110+k*16} ${330} ${110+k*22} ${160+k*20}Z" fill="none" stroke="#6cc8f0" stroke-width="1.4" opacity="${.55-k*.07}"/>`).join('')}
+  <path d="M130 430 C200 380 230 300 300 290 S400 240 430 180" fill="none" stroke="#ffffff" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/>
+  <circle cx="130" cy="430" r="9" fill="#ffffff"/><circle cx="430" cy="180" r="14" fill="none" stroke="#6cc8f0" stroke-width="5"/><circle cx="430" cy="180" r="5" fill="#6cc8f0"/>
+  <g fill="none" stroke="#6cc8f0" stroke-width="14" stroke-linejoin="miter"><path d="M455 470 L505 520 L455 570"/><path d="M495 470 L545 520 L495 570" opacity=".6"/></g>
+  </svg>`;
+function loginServer(){const novo=S.signup;
+  return `<div class="login"><div class="map">${loginMap()}<img src="${LOGO}" alt="KND Aceleradora de resultados" style="position:absolute;left:clamp(20px,5vw,56px);top:clamp(20px,5vw,56px);width:min(240px,45%);height:auto"></div><form class="lform" id="lfs">
+  <div class="brand" style="color:var(--acc)">KND Estratégia</div><h1>${novo?'Criar conta':'Entrar'}</h1>
+  ${novo?'<div><label for="lnome">Nome</label><input id="lnome" autocomplete="name"></div>':''}
+  <div><label for="lemail">E-mail</label><input id="lemail" type="email" autocomplete="username" value="${esc(S.lemail||'')}"></div>
+  <div><label for="lsenha">Senha${novo?' (mínimo 6 caracteres)':''}</label><input id="lsenha" type="password" autocomplete="${novo?'new-password':'current-password'}"></div>
+  <button class="btn pri" type="submit">${novo?'Criar conta':'Entrar'}</button>
+  <p class="${S.lerr?'warn':'note'}" style="margin:0">${esc(S.lerr||(novo?'Depois de criada, o administrador KND define o seu papel e os clientes que você acessa.':''))}</p>
+  <button class="btn ghost" type="button" data-act="toggleSign">${novo?'Já tenho conta: entrar':'Não tem conta? Criar conta'}</button></form></div>`}
+function loginMap(){return MAPSVG}
+function login(){if(SERVER)return loginServer();
+  const map=MAPSVG;
+  return `<div class="login"><div class="map">${map}<img src="${LOGO}" alt="KND Aceleradora de resultados" style="position:absolute;left:clamp(20px,5vw,56px);top:clamp(20px,5vw,56px);width:min(240px,45%);height:auto"></div><form class="lform" id="lf">
+  <div class="brand" style="color:var(--acc)">KND Estratégia</div>
+  <h1>Do diagnóstico ao resultado, num lugar só</h1>
+  <p class="muted" style="margin:0">Escolha um usuário de teste para ver o sistema pelo papel dele.</p>
+  <div class="users">${db.users.map(u=>`<button type="button" class="ucard ${S.pick===u.id?'on':''}" data-act="pick" data-id="${u.id}"><span class="av">${esc(ini(u.nome))}</span><span><b>${esc(u.nome)}</b><small>${ROLE[u.papel]}</small></span></button>`).join('')}</div>
+  <div><label for="pw">Senha</label><input id="pw" type="password" value="demo" autocomplete="off"></div>
+  <button class="btn pri" type="submit">Entrar</button>
+  <p class="note">Protótipo: o login é simulado e os dados ficam salvos só neste navegador.</p></form></div>`;
+}
+
+function shell(){
+  const u=me(),cs=myClients(),c=cli(),p=plan();
+  const nav=[['Estratégia',[['cadastro','Cadastro do cliente'],['canvas','Canvas'],['swot','SWOT'],['filo','Filosofia'],['bsc','Mapa BSC'],['ind','Indicadores'],['proj','Projetos','em breve'],['fech','Fechamento (RAR)']]],['KND',[['painel','Painel KND'],['clientes','Clientes'],['usuarios','Usuários e dados']]]];
+  return `<div class="app"><div class="top"><div class="brand"><img class="logo" src="${LOGO}" alt="KND Aceleradora de resultados"><span>Estratégia</span></div>
+  <select id="selCli" aria-label="Cliente">${cs.map(x=>`<option value="${x.id}" ${x.id===S.cli?'selected':''}>${esc(x.nome)}</option>`).join('')}</select>
+  <select id="selPlan" aria-label="Plano">${(c?.planos||[]).map(x=>`<option value="${x.id}" ${x.id===S.plan?'selected':''}>${esc(x.nome)}</option>`).join('')}</select>
+  ${SERVER?`<span id="sync" class="muted" style="font-size:13px">${esc(syncState)}</span>`:''}<div class="who"><span class="av">${esc(ini(u.nome))}</span><span>${esc(u.nome)}<br><span class="muted">${ROLE[u.papel]}</span></span><button class="btn sm ghost" data-act="logout">Sair</button></div></div>
+  <nav>${nav.map(([g,items])=>(g==='KND'&&u.papel==='gestor')?'':`<b>${g}</b>`+items.filter(([v])=>!(v==='painel'&&u.papel!=='admin')).map(([v,l,soon])=>`<button data-act="go" data-v="${v}" class="${S.view===v?'on':''}" ${soon?'disabled':''}>${l}${soon?`<small>${soon}</small>`:''}</button>`).join('')).join('')}</nav>
+  <main>${!c&&!['clientes','usuarios','painel'].includes(S.view)?`<p class="muted">Nenhum cliente disponível para este usuário.${u.papel==='admin'?' Vá em <b>Clientes</b> para criar o primeiro ou carregar a demonstração.':' Peça ao administrador KND para liberar o seu acesso.'}</p>`:!p&&!['cadastro','clientes','usuarios','painel'].includes(S.view)?'<p class="muted">Crie um plano no cadastro do cliente.</p>':VIEWS[S.view]()}</main></div>${S.modal?S.modal():''}`;
+}
+
+const VIEWS={
+cadastro(){
+  const c=cli(),gest=me().papel==='gestor';
+  const listBox=(k,title,hint)=>`<div class="card"><h2>${title}</h2><p class="muted" style="margin:6px 0 0;font-size:14px">${hint}</p><div class="list">${c[k].map(x=>`<span class="chip">${esc(x.nome)}<button data-act="rm" data-k="${k}" data-id="${x.id}" aria-label="Remover ${esc(x.nome)}">✕</button></span>`).join('')||'<span class="muted">Nenhum item.</span>'}</div><div class="row"><div><label for="n_${k}">Adicionar</label><input id="n_${k}" placeholder="Nome"></div><button class="btn" data-act="addl" data-k="${k}">Adicionar</button></div></div>`;
+  return `<div class="head"><div><h1>${esc(c.nome)}</h1><p>Dados básicos, empresas do grupo, setores e planos. Os setores cadastrados aqui aparecem na SWOT, nos indicadores e nos projetos.</p></div></div>
+  <div class="grid2"><div class="card"><h2>Dados do cliente</h2><div style="display:grid;gap:12px;margin-top:12px"><div><label for="cNome">Nome</label><input id="cNome" value="${esc(c.nome)}"></div><div><label for="cSeg">Segmento</label><input id="cSeg" value="${esc(c.segmento)}" placeholder="Ex.: Saúde animal"></div><button class="btn pri" data-act="saveCli" style="justify-self:start">Salvar</button></div></div>
+  ${listBox('empresas','Empresas do grupo','Os indicadores poderão sair por empresa e consolidados.')}
+  ${listBox('divisoes','Setores e divisões','Ex.: Comercial, Produção, Financeiro.')}
+  <div class="card"><h2>Planos</h2><div class="scroll"><table><thead><tr><th>Plano</th><th>Ano</th><th>Canvas</th><th>SWOT</th><th></th></tr></thead><tbody>${c.planos.map(p=>`<tr><td>${esc(p.nome)}</td><td>${p.ano}</td><td>${p.canvas.length}</td><td>${p.swot.length}</td><td><button class="btn sm" data-act="usePlan" data-id="${p.id}">${p.id===S.plan?'Em uso':'Abrir'}</button></td></tr>`).join('')}</tbody></table></div>
+  ${gest?'':`<div class="row" style="margin-top:12px"><div><label for="pNome">Novo plano</label><input id="pNome" placeholder="Plano 2028"></div><div style="max-width:110px"><label for="pAno">Ano</label><input id="pAno" type="number" value="${new Date().getFullYear()+1}"></div><button class="btn" data-act="addPlan">Criar</button></div>`}</div></div>`;
+},
+canvas(){
+  const p=plan(),its=b=>p.canvas.filter(x=>x.bloco===b);
+  return `<div class="head"><div><h1>Modelo de negócio</h1><p>A nota de cada card é a soma dos pesos da SWOT ligados a ele: forças e oportunidades somam, fraquezas e ameaças subtraem. Clique num card para ver e editar as ligações.</p></div><button class="btn pri" data-act="newCv" data-b="pc">Novo item</button></div>
+  <div class="cv">${BLOCKS.map(([b,n])=>`<section class="blk" style="grid-area:${b}"><header><h3>${n}</h3><button class="add" data-act="newCv" data-b="${b}" aria-label="Adicionar em ${n}">+</button></header><div class="${b==='cus'||b==='rec'?'cus':''}" style="display:${b==='cus'||b==='rec'?'grid':'flex'};flex-direction:column;gap:8px">${its(b).map(x=>`<button class="it" style="background:${COLORS[x.cor]}" data-act="editCv" data-id="${x.id}">${esc(x.nome)}<span class="sc">${sg(score(p,x.id))}</span></button>`).join('')||`<span class="muted" style="font-size:13px">${BHELP[b]}</span>`}</div></section>`).join('')}</div>`;
+},
+swot(){
+  const p=plan(),c=cli(),F=sum(p,'F'),W=sum(p,'W'),O=sum(p,'O'),T=sum(p,'T'),tot=F+W+O+T||1,fav=(F+O)-(W+T);
+  const post=[['Desenvolvimento','F + O',F+O],['Crescimento','Fr + O',W+O],['Manutenção','F + A',F+T],['Sobrevivência','Fr + A',W+T]],pt=post.reduce((a,x)=>a+x[2],0)||1;
+  const best=post.slice().sort((a,b)=>b[2]-a[2])[0];
+  const dn=id=>c.divisoes.find(d=>d.id===id)?.nome||'Sem setor';
+  const quad=f=>{const its=p.swot.filter(s=>s.fator===f),groups=[...new Set(its.map(s=>s.divisao))];const [n,amb,,col]=FAT[f];
+    return `<section class="q"><header style="background:${col}"><h3>${n} <span style="font-weight:400">(${amb})</span></h3><small>Peso ${sum(p,f)}</small><button class="add" style="background:rgba(255,255,255,.25)" data-act="newSw" data-f="${f}" aria-label="Adicionar em ${n}">+</button></header>
+    ${groups.map(g=>`<div class="div">${esc(dn(g))}</div>`+its.filter(s=>s.divisao===g).map(s=>`<button class="si ${s.ativo?'':'off'}" data-act="editSw" data-id="${s.id}"><span>${esc(s.nome)}<small>${s.canvas.length} ligação(ões) no Canvas · I${s.i} × A${s.a} × T${s.t}</small></span><span class="bar"><i style="width:${peso(s)/1.25}%;background:${col}"></i><em>${peso(s)}</em></span></button>`).join('')).join('')||'<div class="empty">Nenhum item. Use o + para adicionar.</div>'}</section>`};
+  return `<div class="head"><div><h1>SWOT pontuada</h1><p>Peso = Intensidade × Aproveitamento × Tendência (1 a 125). Cada item pode ser ligado aos cards do Canvas.</p></div><button class="btn pri" data-act="newSw" data-f="F">Novo item</button></div>
+  <div class="swot"><div class="quads">${['F','W','O','T'].map(quad).join('')}</div>
+  <aside class="side"><div class="card"><h3>Indicador de favorabilidade</h3><div class="fav" style="color:${fav>=0?'var(--F)':'var(--W)'}">${sg(fav)}</div><p class="muted" style="margin:6px 0 0;font-size:13px">(Forças + Oportunidades) − (Fraquezas + Ameaças) = (${F} + ${O}) − (${W} + ${T})</p></div>
+  <div class="card"><h3>Distribuição dos pesos</h3>${['F','W','O','T'].map(f=>{const v=sum(p,f);return `<div class="meter"><span>${FAT[f][0]}</span><span class="bar"><i style="width:${v/tot*100}%;background:${FAT[f][3]}"></i></span><b>${v} · ${Math.round(v/tot*100)}%</b></div>`}).join('')}</div>
+  <div class="card"><h3>Postura estratégica</h3><p class="muted" style="margin:4px 0 0;font-size:13px">Maior combinação: <b style="color:var(--ink)">${best[0]}</b></p>${post.map(([n,f,v])=>`<div class="meter"><span>${n} <span class="muted">${f}</span></span><span class="bar"><i style="width:${v/pt*100}%;background:${v===best[2]?'var(--sky)':'var(--mute)'}"></i></span><b>${v} · ${Math.round(v/pt*100)}%</b></div>`).join('')}</div></aside></div>`;
+},
+filo(){
+  const f=plan().filo;
+  const ta=(k,t,h)=>`<div class="card"><h2>${t}</h2><p class="muted" style="margin:4px 0 10px;font-size:14px">${h}</p><textarea id="f_${k}" aria-label="${t}">${esc(f[k])}</textarea></div>`;
+  const ls=(k,t,h)=>`<div class="card"><h2>${t}</h2><p class="muted" style="margin:4px 0 0;font-size:14px">${h}</p><div class="list">${f[k].map(x=>`<span class="chip">${esc(x.nome)}<button data-act="rmf" data-k="${k}" data-id="${x.id}" aria-label="Remover">✕</button></span>`).join('')||'<span class="muted">Nenhum item.</span>'}</div><div class="row"><div><label for="nf_${k}">Adicionar</label><input id="nf_${k}"></div><button class="btn" data-act="addf" data-k="${k}">Adicionar</button></div></div>`;
+  return `<div class="head"><div><h1>Filosofia</h1><p>A identidade que orienta o plano. A visão aparece no topo do mapa BSC.</p></div><button class="btn pri" data-act="saveFilo">Salvar filosofia</button></div>
+  <div class="filo">${ta('negocio','Negócio','Em que negócio a empresa está?')}${ta('proposito','Propósito','Por que a empresa existe?')}${ta('missao','Missão','O que a empresa faz, para quem e como.')}${ta('visao','Visão','Onde a empresa quer chegar.')}${ls('valores','Valores','Princípios que guiam as decisões.')}${ls('fcs','Fatores críticos de sucesso','O que precisa dar certo para a estratégia funcionar.')}</div>`;
+},
+bsc(){
+  const p=plan(),tot=avg(p.persp.map(pe=>perPerf(p,pe)));
+  return `<div class="head"><div><h1>Mapa estratégico</h1><p>Objetivos por perspectiva. O farol de cada objetivo é a média do atingimento acumulado dos seus indicadores.</p></div><div class="row" style="flex:none"><button class="btn" data-act="newPe">Nova perspectiva</button><button class="btn pri" data-act="newOb">Novo objetivo</button></div></div>
+  <div class="vis"><b>Visão</b><span>${esc(p.filo.visao)||'<span style="opacity:.7">Defina a visão na tela Filosofia.</span>'}</span><b>Plano</b><span class="pill" style="--fc:${farol(tot)}"><span class="dot"></span>${pctT(tot)} de atingimento geral</span></div>
+  <div class="legend"><span class="pill" style="--fc:var(--F)"><span class="dot"></span>100% ou mais</span><span class="pill" style="--fc:#e0a800"><span class="dot"></span>dentro da tolerância</span><span class="pill" style="--fc:var(--W)"><span class="dot"></span>abaixo</span><span class="pill"><span class="dot"></span>sem dados</span></div>
+  ${p.persp.map((pe,ix)=>{const v=perPerf(p,pe),os=p.obj.filter(o=>o.persp===pe.id);return `<section class="prow"><div class="plab"><h3>${esc(pe.nome)}</h3><span class="pill" style="--fc:${farol(v)}"><span class="dot"></span>${pctT(v)}</span><div class="ptools"><button class="btn ghost" data-act="mvPe" data-id="${pe.id}" data-d="-1" ${ix?'':'disabled'} aria-label="Subir">↑</button><button class="btn ghost" data-act="mvPe" data-id="${pe.id}" data-d="1" ${ix<p.persp.length-1?'':'disabled'} aria-label="Descer">↓</button><button class="btn ghost" data-act="edPe" data-id="${pe.id}">Renomear</button></div></div>
+  <div class="objs">${os.map(o=>{const x=objPerf(p,o),n=p.ind.filter(i=>i.obj===o.id&&!i.pai).length;return `<button class="obj" style="--fc:${farol(x)}" data-act="edOb" data-id="${o.id}">${esc(o.nome)}<span class="pill" style="--fc:${farol(x)}"><span class="dot"></span>${pctT(x)}</span><small>${n} indicador(es) · ${o.swot.length} item(ns) da SWOT</small></button>`}).join('')}<button class="obj newo" data-act="newOb" data-pe="${pe.id}">+ Objetivo</button></div></section>`}).join('')}`;
+},
+ind(){
+  const p=plan(),cell=(i,m)=>{const mm=mv(i,m),a=att(i,mm.meta,mm.real),f=i.fca[m];return `<td><button class="mc ${a!=null?'has':''}" style="--fcb:${a!=null?farol(a,i.tol):'transparent'}" data-act="fca" data-id="${i.id}" data-m="${m}" title="${MES[m]}: meta ${esc(fmt(mm.meta,i))}, realizado ${esc(fmt(mm.real,i))}${f?' · FCA registrado':''}">${a!=null?Math.round(a):''}${f?'<span class="fx">F</span>':''}</button></td>`};
+  const line=(i,dp)=>{const y=ytd(i),ks=kids(i);return `<tr class="${dp?'kid':''}" style="--dp:${dp}"><td class="nm">${dp?`<span class="sgn">${i.sinal==='-'?'−':'+'}</span>`:''}<button data-act="edInd" data-id="${i.id}">${esc(i.nome)}</button>${ks.length?'<span class="mst">mestre</span>':''}<small>${TIPO[i.tipo]} · ${i.pol==='maior'?'quanto maior, melhor':'quanto menor, melhor'}${ks.length?' · soma dos componentes':i.cod?' · '+esc(i.cod):''}</small></td><td class="num">${fmt(y?.meta,i)}</td><td class="num">${fmt(y?.real,i)}</td><td class="num"><span class="pill" style="--fc:${farol(y?.att,i.tol)}"><span class="dot"></span>${pctT(y?.att)}</span></td>${MES.map((_,m)=>cell(i,m)).join('')}</tr>`+(dp<5?ks.map(c=>line(c,dp+1)).join(''):'')};
+  const rows=os=>os.map(o=>{const is=p.ind.filter(i=>i.obj===o.id&&!i.pai),x=objPerf(p,o);return `<div class="ogrp"><h3><span class="pill" style="--fc:${farol(x)}"><span class="dot"></span></span> ${esc(o.nome)} <span class="muted" style="font-weight:400">· ${pctT(x)}</span></h3><button class="btn sm" data-act="newInd" data-o="${o.id}">+ Indicador</button></div>
+   ${is.length?`<div class="card scroll" style="padding:6px 10px"><table class="it2"><thead><tr><th>Indicador</th><th class="num">Meta acum.</th><th class="num">Realizado</th><th class="num">%</th>${MES.map(m=>`<th>${m}</th>`).join('')}</tr></thead><tbody>${is.map(i=>line(i,0)).join('')}</tbody></table></div>`:'<p class="muted" style="margin:4px 0">Nenhum indicador neste objetivo.</p>'}`}).join('');
+  return `<div class="head"><div><h1>Indicadores</h1><p>Clique (ou botão direito) num mês para registrar um FCA rápido. Os quadrados mostram o atingimento do mês; "F" indica FCA registrado.</p></div><div class="row" style="flex:none"><button class="btn" data-act="catalog">Indicadores padrão KND</button><button class="btn pri" data-act="newInd">Novo indicador</button></div></div>
+  ${p.obj.length?p.persp.map(pe=>{const os=p.obj.filter(o=>o.persp===pe.id);return os.length?`<h2 style="margin-top:22px">${esc(pe.nome)}</h2>${rows(os)}`:''}).join(''):'<div class="card"><p style="margin:0">Crie os objetivos no Mapa BSC para ligar indicadores a eles.</p></div>'}`;
+},
+fech(){
+  const p=plan(),I=S.imp,withCode=p.ind.filter(i=>i.cod&&!kids(i).length);
+  return `<div class="head"><div><h1>Fechamento do mês</h1><p>Suba a planilha padrão de fechamento (a mesma da RAR). Cada indicador com código recebe o realizado automaticamente; os indicadores mestres somam os componentes.</p></div></div>
+  <div class="grid2"><div class="card"><h2>1. Enviar planilha</h2><p class="muted" style="font-size:14px;margin:6px 0 12px">Excel (.xlsx) ou CSV com as colunas <b>Código</b>, <b>Empresa</b> (opcional), <b>Descrição</b> e uma coluna por mês (jan a dez).</p>
+   <label class="drop" id="drop" for="fx"><b>Escolher arquivo</b><br><span class="muted">ou arraste aqui</span></label><input id="fx" type="file" accept=".xlsx,.xls,.csv" style="display:none">
+   ${I?`<p style="margin:12px 0 0"><b>${esc(I.file)}</b>${I.kind?' · '+esc(I.kind):''}: ${I.rows.length} linhas lidas, mês(es) fechados: ${I.months.map(k=>MES[k]).join(', ')||'nenhum'}.</p>${I.err?`<p class="warn">${esc(I.err)}</p>`:''}`:''}</div>
+  <div class="card"><h2>Indicadores ligados à planilha</h2><p class="muted" style="font-size:14px;margin:6px 0 8px">${withCode.length} indicador(es) com código. Sem código, o indicador continua manual.</p>${withCode.map(i=>`<div class="row" style="align-items:center;padding:3px 0"><span>${esc(i.nome)}</span><code style="flex:none;font-size:12px">${esc(i.cod)}</code></div>`).join('')||'<p class="muted">Abra um indicador e preencha o campo "Código na planilha padrão".</p>'}</div></div>
+  ${I&&!I.err?`<div class="card" style="margin-top:16px"><div class="head" style="margin:0 0 10px"><h2>2. Conferir antes de aplicar</h2><div class="row" style="flex:none;align-items:center">${I.hasMeta?`<div style="min-width:230px"><label for="metaMode">Metas a partir do orçado</label><select id="metaMode"><option value="vazio">Só meses sem meta</option><option value="todas">Substituir todas</option><option value="nao">Não usar o orçado</option></select></div>`:''}<button class="btn pri" data-act="applyImp" ${I.res.some(r=>r.ok)?'':'disabled'}>Aplicar ao plano</button></div></div>
+   <div class="scroll"><table class="it2"><thead><tr><th>Indicador</th><th>Código</th><th>Empresa</th>${I.months.map(k=>`<th class="num">${MES[k]}</th>`).join('')}<th>Situação</th></tr></thead><tbody>${I.res.map(r=>`<tr><td class="nm">${esc(r.i.nome)}</td><td><code style="font-size:12px">${esc(r.i.cod)}</code></td><td>${esc(r.emp||'Consolidado')}</td>${I.months.map(k=>`<td class="num">${fmt(r.vals[k],r.i)}</td>`).join('')}<td>${r.ok?'<span class="ok">ok</span>'+(r.mvals.some(v=>v!=null)?' <span class="muted">+ orçado</span>':''):`<span class="warn">${esc(r.msg)}</span>`}</td></tr>`).join('')}</tbody></table></div>
+   ${I.unused.length?`<details style="margin-top:12px"><summary>${I.unused.length} códigos desta planilha ainda sem indicador (use-os ao criar indicadores)</summary><div class="scroll" style="max-height:340px;overflow:auto"><table class="it2"><thead><tr><th>Código</th><th>Empresa</th><th>Descrição</th><th class="num">Último mês</th></tr></thead><tbody>${I.rows.filter(x=>I.unused.includes(x.code)).slice(0,600).map(x=>{const lm=I.months.at(-1);return `<tr><td><code style="font-size:12px">${esc(x.code)}</code></td><td>${esc(x.emp||'—')}</td><td class="nm">${esc(x.desc)}</td><td class="num">${lm==null||x.vals[lm]==null?'—':esc(Math.round(x.vals[lm]).toLocaleString('pt-BR'))}</td></tr>`}).join('')}</tbody></table></div></details>`:''}</div>`:''}
+  ${I&&!I.err&&I.rows.some(x=>x.code.startsWith('FAT.'))?coreCard(I):''}
+  <div class="card" style="margin-top:16px"><h2>Histórico de fechamentos</h2>${p.fech.length?`<div class="scroll"><table><thead><tr><th>Quando</th><th>Arquivo</th><th>Meses</th><th>Indicadores atualizados</th></tr></thead><tbody>${p.fech.slice().reverse().map(f=>`<tr><td>${esc(new Date(f.quando).toLocaleString('pt-BR'))}</td><td>${esc(f.arquivo)}</td><td>${esc(f.meses)}</td><td>${f.n}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Nenhum fechamento importado ainda.</p>'}
+  <p class="note">Próxima etapa: gerar a RAR (PDF/PPTX/OPR) a partir deste fechamento, com os FCAs como comentários.</p></div>`;
+},
+painel(){
+  const cut=S.cut??'ult',rows=bench(cut),tot=k=>rows.reduce((a,r)=>a+(r[k]||0),0),nm=(r,i)=>S.anon?'Cliente '+String.fromCharCode(65+i):r.nome;
+  const F=v=>v==null?'—':fmt(v,{tipo:'brl'}),P=v=>v==null?'—':(v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+  const fatT=tot('fat'),roT=tot('ro'),recT=tot('rec');
+  const bars=(arr,key,fmtv,ref)=>{const mx=Math.max(...arr.map(r=>Math.abs(r[key]||0)),1e-9),hasNeg=arr.some(r=>(r[key]||0)<0);return arr.map((r,i)=>{const v=r[key]||0,w=Math.abs(v)/mx*(hasNeg?50:100),l=hasNeg?(v<0?50-w:50):0;return `<div class="hb"><span title="${esc(nm(r,i))}">${esc(nm(r,i))}</span><span class="tr"><i class="${v<0?'neg':''}" style="left:${l}%;width:${w}%"></i>${hasNeg?'<s style="left:50%"></s>':''}${ref&&r[ref]!=null?`<s style="left:${Math.min(100,Math.abs(r[ref])/mx*100)}%" title="Orçado"></s>`:''}</span><b>${fmtv(r[key])}</b></div>`}).join('')};
+  const byFat=rows.slice().sort((a,b)=>(b.fat||0)-(a.fat||0)),byMo=rows.slice().sort((a,b)=>(b.mo??-9)-(a.mo??-9));
+  return `<div class="head"><div><h1>Painel KND</h1><p>Benchmark de todos os clientes com fechamento importado. Valores acumulados no ano, consolidados por cliente.</p></div><div class="row" style="flex:none;align-items:flex-end"><div style="min-width:190px"><label for="cut">Acumulado até</label><select id="cut"><option value="ult">Último mês fechado de cada um</option>${MES.map((m,k)=>`<option value="${k}" ${String(cut)===String(k)?'selected':''}>${m}</option>`).join('')}</select></div><label class="tog" style="margin-bottom:10px"><input type="checkbox" id="anon" ${S.anon?'checked':''}> Ocultar nomes</label></div></div>
+  ${rows.length?`<div class="tiles"><div class="tile"><small>Clientes com fechamento</small><b>${rows.length}</b></div><div class="tile"><small>Faturamento do universo KND</small><b>${F(fatT)}</b></div><div class="tile"><small>Resultado operacional do universo</small><b style="color:${roT<0?'var(--W)':'inherit'}">${F(roT)}</b><small>${recT?'margem '+P(roT/recT):''}</small></div><div class="tile"><small>Caixa somado (último mês)</small><b>${F(tot('caixa'))}</b></div></div>
+  <div class="grid2"><div class="card"><h2>Faturamento acumulado</h2><p class="muted" style="font-size:13px;margin:4px 0 8px">Traço vertical: orçado do período, quando existe.</p>${bars(byFat,'fat',F,'fatOrc')}</div>
+  <div class="card"><h2>Margem operacional</h2><p class="muted" style="font-size:13px;margin:4px 0 8px">Resultado operacional antes do financeiro ÷ receitas.</p>${bars(byMo,'mo',P)}</div></div>
+  <div class="card scroll" style="margin-top:16px"><table class="it2"><thead><tr><th>Cliente</th><th>Segmento</th><th>Meses</th><th class="num">Faturamento</th><th class="num">vs orçado</th><th class="num">Resultado operacional</th><th class="num">Margem oper.</th><th class="num">Margem contrib.</th><th class="num">EBITDA %</th><th class="num">Caixa</th><th class="num">BSC</th><th class="num">Favorab.</th></tr></thead><tbody>${byFat.map((r,i)=>`<tr><td class="nm"><b>${esc(nm(r,rows.indexOf(r)))}</b>${r.ex?' <span class="mst">exemplo</span>':''}</td><td>${S.anon?'—':esc(r.seg||'—')}</td><td>${r.meses}</td><td class="num">${F(r.fat)}</td><td class="num">${r.fatOrc?`<span class="pill" style="--fc:${farol(r.fat/r.fatOrc*100)}"><span class="dot"></span>${Math.round(r.fat/r.fatOrc*100)}%</span>`:'—'}</td><td class="num" style="color:${(r.ro||0)<0?'var(--W)':'inherit'}">${F(r.ro)}</td><td class="num">${P(r.mo)}</td><td class="num">${P(r.mc)}</td><td class="num">${P(r.eb)}</td><td class="num">${F(r.caixa)}</td><td class="num">${pctT(r.bsc)}</td><td class="num">${r.fav==null?'—':sg(r.fav)}</td></tr>`).join('')}</tbody></table></div>`
+  :'<div class="card"><p style="margin:0">Nenhum cliente com fechamento importado ainda. Importe a base de envio em <b>Fechamento (RAR)</b> de cada cliente.</p></div>'}
+  <div class="card" style="margin-top:16px"><h3>Clientes de exemplo</h3><p class="muted" style="font-size:14px;margin:6px 0 10px">Para demonstrar o benchmark com mais de um cliente, carregue três clientes fictícios, marcados como "exemplo". Eles podem ser removidos a qualquer momento.</p><div class="row" style="justify-content:flex-start"><button class="btn" data-act="addEx" style="flex:none">Carregar exemplos</button><button class="btn" data-act="rmEx" style="flex:none">Remover exemplos</button></div></div>`;
+},
+clientes(){
+  const cs=myClients();
+  return `<div class="head"><div><h1>Clientes</h1><p>Cada cliente tem seus planos, setores e usuários, separados dos demais.</p></div></div>
+  <div class="card scroll"><table><thead><tr><th>Cliente</th><th>Segmento</th><th>Empresas</th><th>Planos</th><th>Último fechamento</th><th>Favorabilidade</th><th></th></tr></thead><tbody>${cs.map(c=>{const p=c.planos[c.planos.length-1];const f=p?(sum(p,'F')+sum(p,'O'))-(sum(p,'W')+sum(p,'T')):0;return `<tr><td><b>${esc(c.nome)}</b></td><td>${esc(c.segmento)}</td><td>${c.empresas.length}</td><td>${c.planos.length}</td><td>${(()=>{const b=c.planos.filter(x=>x.base).at(-1)?.base;return b?MES[b.months.at(-1)]+' ('+b.months.length+' meses)':'—'})()}</td><td>${p&&p.swot.length?sg(f):'—'}</td><td><button class="btn sm" data-act="openCli" data-id="${c.id}">Abrir</button></td></tr>`}).join('')}</tbody></table></div>
+  ${me().papel==='admin'?`<div class="card" style="margin-top:16px"><h2>Novo cliente</h2><div class="row" style="margin-top:12px;flex-wrap:wrap"><div style="min-width:200px"><label for="ncNome">Nome</label><input id="ncNome"></div><div style="min-width:200px"><label for="ncSeg">Segmento</label><input id="ncSeg"></div><button class="btn pri" data-act="addCli">Criar cliente</button></div></div>`:''}
+  ${SERVER&&me().papel==='admin'&&!db.clientes.some(c=>c.id==='idpi')?`<div class="card" style="margin-top:16px"><h3>Demonstração</h3><p class="muted" style="font-size:14px;margin:6px 0 10px">Carrega o IDPI (exemplo completo, com Canvas, SWOT e BSC) e a Biofarm com o Plano 2027 vazio.</p><button class="btn" data-act="loadDemo">Carregar demonstração</button></div>`:''}`;
+},
+usuarios(){
+  const adm=me().papel==='admin';
+  if(SERVER){return `<div class="head"><div><h1>Usuários e dados</h1><p>Para dar acesso a alguém: peça que a pessoa crie a conta na tela de login com o e-mail dela. Ela aparece aqui; você define o papel e os clientes e clica em Salvar.</p></div><button class="btn" data-act="reloadUsers">Atualizar lista</button></div>
+   ${adm?`<div class="card scroll"><table class="it2"><thead><tr><th>Usuário</th><th>Papel</th><th>Clientes com acesso</th><th></th></tr></thead><tbody>${db.users.map(u=>`<tr><td class="nm"><b>${esc(u.nome)}</b><small>${esc(u.email||'')}</small></td><td><select id="pp_${u.id}" style="width:auto" ${u.id===S.user?'disabled':''}>${Object.entries(ROLE).map(([k,n])=>`<option value="${k}" ${u.papel===k?'selected':''}>${n}</option>`).join('')}</select></td><td style="white-space:normal">${u.papel==='admin'?'<span class="muted">Todos</span>':db.clientes.map(c=>`<label class="tog" style="display:inline-flex;margin:2px 12px 2px 0"><input type="checkbox" class="uc" data-u="${u.id}" data-c="${esc(c.id)}" ${u.clientes.includes(c.id)?'checked':''}>${esc(c.nome)}</label>`).join('')||'<span class="muted">Nenhum cliente cadastrado</span>'}</td><td>${u.id===S.user?'<span class="muted">você</span>':`<button class="btn sm pri" data-act="saveAcc" data-id="${u.id}">Salvar</button>`}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Só o administrador KND gerencia usuários.</p>'}
+   ${adm?`<div class="card" style="margin-top:16px"><h2>Trazer dados de outra versão</h2><p class="muted" style="font-size:14px;margin:6px 0 12px">Cole os dados copiados no link de teste (ou escolha o arquivo .json). Os clientes são gravados no servidor; usuários do arquivo são ignorados.</p><textarea id="pasteData" rows="4" placeholder="Cole aqui o texto copiado"></textarea><div class="row" style="margin-top:8px;justify-content:flex-start;flex-wrap:wrap"><button class="btn" data-act="impData" style="flex:none">Importar dados colados</button><input type="file" id="fjson" accept=".json,application/json" style="flex:none;width:auto;border:0"><button class="btn" data-act="dlData" style="flex:none">Baixar backup .json</button></div><p class="note" id="impMsg">Clientes com o mesmo código são substituídos.</p><span id="cpMsg" class="muted"></span></div>`:''}`}
+  return `<div class="head"><div><h1>Usuários</h1><p>Administrador vê todos os clientes; consultor vê os clientes atribuídos; gestor vê só a própria empresa.</p></div></div>
+  <div class="card scroll"><table><thead><tr><th>Nome</th><th>Papel</th><th>Clientes</th></tr></thead><tbody>${db.users.map(u=>`<tr><td>${esc(u.nome)}</td><td>${ROLE[u.papel]}</td><td>${u.papel==='admin'?'Todos':u.clientes.map(id=>esc(db.clientes.find(c=>c.id===id)?.nome||'')).join(', ')}</td></tr>`).join('')}</tbody></table></div>
+  ${adm?`<div class="card" style="margin-top:16px"><h2>Novo usuário</h2><div class="f3" style="margin-top:12px"><div><label for="nuNome">Nome</label><input id="nuNome"></div><div><label for="nuPap">Papel</label><select id="nuPap"><option value="consultor">Consultor KND</option><option value="gestor">Gestor do cliente</option></select></div><div><label for="nuCli">Cliente</label><select id="nuCli">${db.clientes.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select></div></div><button class="btn pri" data-act="addUser" style="margin-top:12px">Criar usuário</button></div>
+  <div class="card" style="margin-top:16px"><h2>Levar os dados para outro lugar</h2><p class="muted" style="font-size:14px;margin:6px 0 12px">Os dados ficam salvos só neste navegador. Para usar em outro computador ou em outro endereço (ex.: GitHub), exporte aqui e importe lá.</p>
+   <div class="row" style="flex-wrap:wrap;justify-content:flex-start"><button class="btn pri" data-act="copyData" style="flex:none">Copiar todos os dados</button><button class="btn" data-act="dlData" style="flex:none">Baixar arquivo .json</button><span id="cpMsg" class="muted" style="flex:none;align-self:center"></span></div>
+   <div style="margin-top:14px"><label for="pasteData">Importar: cole aqui os dados copiados (ou escolha o arquivo .json)</label><textarea id="pasteData" rows="4" placeholder="Cole aqui o texto copiado"></textarea><div class="row" style="margin-top:8px;justify-content:flex-start;flex-wrap:wrap"><button class="btn" data-act="impData" style="flex:none">Importar dados colados</button><input type="file" id="fjson" accept=".json,application/json" style="flex:none;width:auto;border:0"></div><p class="note" id="impMsg">Importar substitui os dados deste navegador.</p></div></div>
+  <p class="note">Restaurar dados de demonstração apaga o que foi cadastrado neste navegador. <button class="btn sm" data-act="reset">Restaurar</button></p>`:''}`;
+}};
+
+function dlg(title,body,foot){return `<div class="ov" data-act="closeBg"><div class="dlg" role="dialog" aria-label="${esc(title)}"><header><h2>${esc(title)}</h2><button class="btn sm" data-act="close" aria-label="Fechar">✕</button></header><div>${body}</div><footer>${foot}</footer></div></div>`}
+function sel(id,lbl,arr,v){return `<div><label for="${id}">${lbl}</label><select id="${id}">${arr.map((t,i)=>`<option value="${i+1}" ${v===i+1?'selected':''}>${i+1} - ${t}</option>`).join('')}</select></div>`}
+
+function swModal(id,f){
+  const p=plan(),c=cli(),s=id?p.swot.find(x=>x.id===id):{fator:f,nome:'',i:1,a:1,t:1,divisao:c.divisoes[0]?.id,vigencia:'',ativo:true,canvas:[]};
+  S.modal=()=>dlg(id?'Editar item da SWOT':'Novo item da SWOT',`
+  <div class="row"><div><label for="sF">Fator</label><select id="sF">${Object.entries(FAT).map(([k,v])=>`<option value="${k}" ${s.fator===k?'selected':''}>${v[0].slice(0,-1).replace('Oportunidade','Oportunidade').replace('Ameaça','Ameaça')}</option>`).join('')}</select></div><span class="pw" id="pwv">Peso ${peso(s)}</span></div>
+  <div><label for="sN">Nome</label><input id="sN" value="${esc(s.nome)}"></div>
+  <div class="f3">${sel('sI','Intensidade',LI,s.i)}${sel('sA','Aproveitamento',LA,s.a)}${sel('sT','Tendência',LT,s.t)}</div>
+  <div class="f3"><div><label for="sD">Setor</label><select id="sD">${c.divisoes.map(d=>`<option value="${d.id}" ${s.divisao===d.id?'selected':''}>${esc(d.nome)}</option>`).join('')}</select></div><div><label for="sV">Vigência</label><input id="sV" type="date" value="${esc(s.vigencia)}"></div><div style="align-self:end"><label class="tog"><input type="checkbox" id="sAt" ${s.ativo?'checked':''}> Ativo</label></div></div>
+  <div><label>Ligações no Canvas</label><div class="links">${BLOCKS.map(([b,n])=>{const its=p.canvas.filter(x=>x.bloco===b);return its.length?`<h4>${n}</h4>`+its.map(x=>`<label><input type="checkbox" class="lk" value="${x.id}" ${s.canvas.includes(x.id)?'checked':''}>${esc(x.nome)}</label>`).join(''):''}).join('')||'<p class="empty">O Canvas ainda não tem cards.</p>'}</div></div>`,
+  `${id?'<button class="btn" data-act="delSw" data-id="'+id+'">Excluir</button>':'<span></span>'}<button class="btn pri" data-act="saveSw" data-id="${id||''}">${id?'Salvar':'Adicionar'}</button>`);
+  render();
+}
+function cvModal(id,b){
+  const p=plan(),x=id?p.canvas.find(k=>k.id===id):{bloco:b,nome:'',desc:'',cor:0};
+  S.tmpCor=x.cor;
+  const linked=id?p.swot.filter(s=>s.canvas.includes(id)):[];
+  S.modal=()=>dlg(id?'Editar card':'Novo card do Canvas',`
+  <p class="muted" style="margin:0;font-size:14px">${BHELP[x.bloco]}</p>
+  <div><label for="cB">Bloco</label><select id="cB">${BLOCKS.map(([k,n])=>`<option value="${k}" ${x.bloco===k?'selected':''}>${n}</option>`).join('')}</select></div>
+  <div><label for="cN">Nome</label><input id="cN" value="${esc(x.nome)}"></div>
+  <div><label for="cD">Descrição</label><textarea id="cD" rows="3">${esc(x.desc)}</textarea></div>
+  <div><label>Cor do card</label><div class="swatches">${COLORS.map((c,i)=>`<button type="button" class="sw ${S.tmpCor===i?'on':''}" style="background:${c}" data-act="cor" data-i="${i}" aria-label="Cor ${i+1}"></button>`).join('')}</div></div>
+  ${id?`<div><label>SWOT ligada (nota ${sg(score(p,id))})</label><div class="links">${['F','W','O','T'].map(f=>{const l=linked.filter(s=>s.fator===f);return l.length?`<h4>${FAT[f][0]}</h4>`+l.map(s=>`<label style="justify-content:space-between"><span>${esc(s.nome)}</span><b style="color:${FAT[f][3]}">${FAT[f][2]>0?'+':'−'}${peso(s)}</b></label>`).join(''):''}).join('')||'<p class="empty">Nenhum item da SWOT ligado. Ligue pela tela da SWOT.</p>'}</div></div>`:''}`,
+  `${id?'<button class="btn" data-act="delCv" data-id="'+id+'">Excluir</button>':'<span></span>'}<button class="btn pri" data-act="saveCv" data-id="${id||''}">${id?'Salvar':'Adicionar'}</button>`);
+  render();
+}
+function peModal(id){const p=plan(),pe=id?p.persp.find(x=>x.id===id):{nome:''};
+  S.modal=()=>dlg(id?'Perspectiva':'Nova perspectiva',`<div><label for="peN">Nome</label><input id="peN" value="${esc(pe.nome)}" placeholder="Ex.: Geral"></div><p class="note" style="margin:0">Além das 4 perspectivas do BSC, o consultor pode criar outras, como "Geral" ou "Sustentabilidade".</p>`,
+  `${id?`<button class="btn" data-act="delPe" data-id="${id}">Excluir</button>`:'<span></span>'}<button class="btn pri" data-act="savePe" data-id="${id||''}">Salvar</button>`);render()}
+function obModal(id,pe){const p=plan(),o=id?p.obj.find(x=>x.id===id):{nome:'',persp:pe||p.persp[0]?.id,desc:'',swot:[]};const is=id?p.ind.filter(i=>i.obj===id&&!i.pai):[];
+  S.modal=()=>dlg(id?'Objetivo estratégico':'Novo objetivo',`<div><label for="oN">Objetivo</label><input id="oN" value="${esc(o.nome)}" placeholder="Ex.: Atingir faturamento de R$ 25 milhões"></div>
+  <div><label for="oP">Perspectiva</label><select id="oP">${p.persp.map(x=>`<option value="${x.id}" ${x.id===o.persp?'selected':''}>${esc(x.nome)}</option>`).join('')}</select></div>
+  <div><label for="oD">Estratégia / descrição</label><textarea id="oD" rows="3">${esc(o.desc)}</textarea></div>
+  <div><label>Itens da SWOT que este objetivo responde</label><div class="links">${['F','W','O','T'].map(f=>{const l=p.swot.filter(s=>s.fator===f);return l.length?`<h4>${FAT[f][0]}</h4>`+l.map(s=>`<label><input type="checkbox" class="lk" value="${s.id}" ${o.swot.includes(s.id)?'checked':''}>${esc(s.nome)} <span class="muted">(${peso(s)})</span></label>`).join(''):''}).join('')||'<p class="empty">A SWOT ainda não tem itens.</p>'}</div></div>
+  ${id?`<div><label>Indicadores</label>${is.map(i=>{const y=ytd(i);return `<div class="row" style="align-items:center;padding:4px 0"><span>${esc(i.nome)}</span><span class="pill" style="flex:none;--fc:${farol(y?.att,i.tol)}"><span class="dot"></span>${pctT(y?.att)}</span></div>`}).join('')||'<p class="muted" style="margin:0">Nenhum indicador ainda.</p>'}<button class="btn sm" data-act="newInd" data-o="${id}" style="margin-top:6px">+ Indicador neste objetivo</button></div>`:''}`,
+  `${id?`<button class="btn" data-act="delOb" data-id="${id}">Excluir</button>`:'<span></span>'}<button class="btn pri" data-act="saveOb" data-id="${id||''}">Salvar</button>`);render()}
+function desc(p,i){const out=new Set([i.id]);let ch=true;while(ch){ch=false;p.ind.forEach(x=>{if(x.pai&&out.has(x.pai)&&!out.has(x.id)){out.add(x.id);ch=true}})}return out}
+function indModal(id,o,pai){const p=plan(),c=cli(),i=id?p.ind.find(x=>x.id===id):Object.assign(newInd(o),pai?{pai,obj:p.ind.find(x=>x.id===pai)?.obj||o,tipo:p.ind.find(x=>x.id===pai)?.tipo||'num'}:{});const ks=id?kids(i):[],ban=id?desc(p,i):new Set();
+  const opt=(arr,v)=>arr.map(([k,n])=>`<option value="${k}" ${k===v?'selected':''}>${esc(n)}</option>`).join('');
+  S.modal=()=>dlg(id?'Indicador':'Novo indicador',`<div><label for="iN">Nome</label><input id="iN" value="${esc(i.nome)}"></div>
+  <div><label for="iO">Objetivo estratégico</label><select id="iO">${p.persp.map(pe=>{const os=p.obj.filter(x=>x.persp===pe.id);return os.length?`<optgroup label="${esc(pe.nome)}">${opt(os.map(x=>[x.id,x.nome]),i.obj)}</optgroup>`:''}).join('')}</select></div>
+  <div class="f3"><div><label for="iT">Tipo</label><select id="iT">${opt(Object.entries(TIPO),i.tipo)}</select></div><div><label for="iPo">Polaridade</label><select id="iPo">${opt([['maior','Quanto maior, melhor'],['menor','Quanto menor, melhor']],i.pol)}</select></div><div><label for="iC">Acumulado</label><select id="iC">${opt(Object.entries(CONS),i.cons)}</select></div></div>
+  <div class="f3"><div><label for="iD">Setor</label><select id="iD"><option value="">—</option>${opt(c.divisoes.map(x=>[x.id,x.nome]),i.divisao)}</select></div><div><label for="iE">Empresa</label><select id="iE"><option value="">Consolidado</option>${opt(c.empresas.map(x=>[x.id,x.nome]),i.empresa)}</select></div><div><label for="iTo">Tolerância (%)</label><input id="iTo" type="number" min="0" max="50" value="${i.tol}"></div></div>
+  <div class="row"><div><label for="iPai">Indicador mestre (opcional)</label><select id="iPai"><option value="">Nenhum: indicador principal</option>${opt(p.ind.filter(x=>!ban.has(x.id)).map(x=>[x.id,x.nome]),i.pai)}</select></div><div style="max-width:200px"><label for="iSg">Entra no mestre</label><select id="iSg">${opt([['+','Somando (+)'],['-','Subtraindo (−)']],i.sinal)}</select></div></div>
+  ${ks.length?`<div class="card" style="padding:10px 12px;background:var(--sea);border:0"><b>Indicador mestre.</b> Meta e realizado são calculados pelos componentes: ${ks.map(k=>`${k.sinal==='-'?'−':'+'} ${esc(k.nome)}`).join(' ')}</div>`:''}
+  <div><label for="iCod">Código na planilha padrão (preenchimento automático no fechamento)</label><input id="iCod" list="codeList" value="${esc(i.cod)}" placeholder="Ex.: FAT.TOTAL_LIQUIDO ou =DRE.EBITDA/DRE.RECEITAS" ${ks.length?'disabled':''}><datalist id="codeList">${[...new Map((p.codes||[]).map(x=>[x.code,x])).values()].slice(0,800).map(x=>`<option value="${esc(x.code)}">${esc(x.desc)}</option>`).join('')}</datalist>${p.codes?.length?'<p class="note" style="margin:4px 0 0">Comece a digitar para ver os códigos da última planilha importada.</p>':''}</div>
+  <div><div class="row" style="align-items:center;margin-bottom:8px"><label style="margin:0">Metas e realizado${ks.length?' (realizado calculado pelos componentes; a meta pode ser do mestre)':''}</label><button class="btn sm" data-act="fillMeta" style="flex:none">Repetir meta de jan em todos os meses</button></div>
+  <div class="mgrid"><span class="h">Mês</span><span class="h">Meta</span><span class="h">Realizado</span><span class="h">%</span><span class="h">FCA</span>${MES.map((m,k)=>{const e=ks.length?mv(i,k):null,a=ks.length?att(i,e.meta,e.real):att(i,nz(i.meses[k].meta),nz(i.meses[k].real));return `<span>${m}</span><input type="number" step="any" id="mt${k}" value="${esc(ks.length?(e.meta??''):i.meses[k].meta)}" aria-label="Meta ${m}" ${ks.length&&ks.some(c=>c.meses.some(x=>x.meta!==''))?'disabled':''}><input type="number" step="any" id="rl${k}" value="${esc(ks.length?(e.real??''):i.meses[k].real)}" aria-label="Realizado ${m}" ${ks.length?'disabled':''}><span class="pill" style="--fc:${farol(a,i.tol)}"><span class="dot"></span>${a==null?'':Math.round(a)}</span><span>${i.fca[k]?'F':''}</span>`}).join('')}</div></div>`,
+  `${id?`<span class="row" style="flex:none"><button class="btn" data-act="delInd" data-id="${id}">Excluir</button><button class="btn" data-act="addKid" data-id="${id}">+ Componente</button></span>`:'<span></span>'}<button class="btn pri" data-act="saveInd" data-id="${id||''}">Salvar</button>`);render()}
+function fcaModal(id,m){const p=plan(),i=p.ind.find(x=>x.id===id),mm=i.meses[m],e=mv(i,m),a=att(i,e.meta,e.real);
+  const f=i.fca[m]||{fato:e.real!=null?`Realizado ${fmt(e.real,i)} vs meta ${fmt(e.meta,i)} em ${MES[m]} (${pctT(a)}).`:'',causa:'',acao:'',resp:'',prazo:''};
+  const hk=kids(i).length;S.modal=()=>dlg(`FCA · ${i.nome} · ${MES[m]}`,`<div class="row"><div><label for="xM">Meta de ${MES[m]}</label><input id="xM" type="number" step="any" value="${esc(hk?(e.meta??''):mm.meta)}" ${hk?'disabled':''}></div><div><label for="xR">Realizado de ${MES[m]}</label><input id="xR" type="number" step="any" value="${esc(hk?(e.real??''):mm.real)}" ${hk?'disabled':''}></div></div>
+  <div><label for="xF">Fato</label><textarea id="xF" rows="2">${esc(f.fato)}</textarea></div><div><label for="xC">Causa</label><textarea id="xC" rows="2">${esc(f.causa)}</textarea></div><div><label for="xA">Ação</label><textarea id="xA" rows="2">${esc(f.acao)}</textarea></div>
+  <div class="row"><div><label for="xP">Responsável (opcional)</label><input id="xP" value="${esc(f.resp)}"></div><div><label for="xD">Prazo (opcional)</label><input id="xD" type="date" value="${esc(f.prazo)}"></div></div><p class="note" style="margin:0">O FCA fica gravado no mês do indicador e vai junto para a RAR.</p>`,
+  `${i.fca[m]?`<button class="btn" data-act="delFca" data-id="${id}" data-m="${m}">Excluir FCA</button>`:'<span></span>'}<button class="btn pri" data-act="saveFca" data-id="${id}" data-m="${m}">Salvar</button>`);render()}
+function catModal(){const p=plan();
+  S.modal=()=>dlg('Indicadores padrão KND',`<p class="muted" style="margin:0">Marque os indicadores que devem nascer prontos. Eles vêm com tipo, polaridade, acumulado e código da planilha; falta só a meta deste cliente.</p>
+  <div><label for="cO">Ligar ao objetivo</label><select id="cO">${p.persp.map(pe=>{const os=p.obj.filter(x=>x.persp===pe.id);return os.length?`<optgroup label="${esc(pe.nome)}">${os.map(x=>`<option value="${x.id}">${esc(x.nome)}</option>`).join('')}</optgroup>`:''}).join('')}</select></div>
+  <div class="cat">${['Financeira','Pessoas'].map(a=>`<h3 style="margin:12px 0 2px">${a}</h3>`+CAT.map((x,k)=>x[0]===a?`<label><input type="checkbox" class="ck" value="${k}"><span>${x[1]}<small>${TIPO[x[2]]} · ${x[3]==='maior'?'quanto maior, melhor':'quanto menor, melhor'} · ${x[5]}</small></span></label>`:'').join('')).join('')}</div>
+  <p class="note" style="margin:0">Códigos provisórios: serão alinhados à planilha padrão de fechamento.</p>`,`<span></span><button class="btn pri" data-act="addCat">Criar selecionados</button>`);render()}
+const norm2=t=>String(t??'').normalize('NFD').replace(/[̀-ͯ]/g,'').trim().toLowerCase();
+function monthOf(h){if(h instanceof Date)return h.getMonth();const t=norm2(h);if(!t)return -1;let m=t.match(/^(\d{4})[-/](\d{1,2})/);if(m)return +m[2]-1;m=t.match(/^(\d{1,2})[-/](\d{4})$/);if(m)return +m[1]-1;const k=MES.findIndex(x=>t.startsWith(x));if(k>=0)return k;if(/^\d{1,2}$/.test(t)&&+t>=1&&+t<=12)return +t-1;return -1}
+function numBR(x){if(typeof x==='number')return x;const t=String(x??'').trim();if(!t||t==='-')return null;const c=t.replace(/[R$\s%]/g,'');const n=c.includes(',')?+c.replace(/\./g,'').replace(',','.'):+c;return isNaN(n)?null:n}
+function parseSheet(aoa){
+  let h=-1;for(let r=0;r<Math.min(aoa.length,40);r++){if((aoa[r]||[]).some(c=>['codigo','cod','code'].includes(norm2(c)))){h=r;break}}
+  if(h<0)return {err:'Não encontrei a coluna "Código" nas primeiras 40 linhas.'};
+  const H=aoa[h],ci=H.findIndex(c=>['codigo','cod','code'].includes(norm2(c))),ce=H.findIndex(c=>norm2(c)==='empresa'),cd=H.findIndex(c=>['descricao','conta','nome'].includes(norm2(c)));
+  const mc=H.map((c,k)=>k===ci||k===ce||k===cd?-1:monthOf(c));const months=[...new Set(mc.filter(x=>x>=0))].sort((a,b)=>a-b);
+  if(!months.length)return {err:'Não encontrei colunas de mês (jan…dez, 1…12 ou datas).'};
+  const rows=[];for(let r=h+1;r<aoa.length;r++){const L=aoa[r]||[],code=String(L[ci]??'').trim().toUpperCase();if(!code)continue;const vals=Array(12).fill(null);mc.forEach((m,k)=>{if(m>=0){const n=numBR(L[k]);if(n!=null)vals[m]=(vals[m]??0)+n}});rows.push({code,emp:ce>=0?String(L[ce]??'').trim():'',desc:cd>=0?String(L[cd]??''):'',vals})}
+  return {rows,months}}
+function getv(rows,code,emp,k){const rs=rows.filter(r=>r.code===code);if(!rs.length)return undefined;const e=norm2(emp);
+  if(e){const r=rs.find(r=>norm2(r.emp)===e);return r?r.vals[k]:undefined}
+  const c=rs.find(r=>!r.emp||['consolidado','grupo','total'].includes(norm2(r.emp)));if(c&&c.vals[k]!=null)return c.vals[k];
+  let s=null;rs.forEach(r=>{if(r!==c&&r.vals[k]!=null)s=(s??0)+r.vals[k]});return s}
+function evalExpr(expr,look){const tk=expr.match(/[A-Za-z_][A-Za-z0-9_.]*|\d+(?:[.,]\d+)?|[-+*/()]/g)||[];let i=0,miss=null;
+  const P=()=>{let v=T();while(tk[i]==='+'||tk[i]==='-'){const o=tk[i++],w=T();v=v==null||w==null?null:o==='+'?v+w:v-w}return v};
+  const T=()=>{let v=F();while(tk[i]==='*'||tk[i]==='/'){const o=tk[i++],w=F();v=v==null||w==null?null:o==='*'?v*w:(w===0?null:v/w)}return v};
+  const F=()=>{const t=tk[i++];if(t==='('){const v=P();i++;return v}if(t==='-'){const v=F();return v==null?null:-v}if(/^\d/.test(t))return +t.replace(',','.');const x=look(t.toUpperCase());if(x===undefined){miss=t.toUpperCase();return null}return x};
+  const v=P();return {v,miss}}
+const slug=t=>norm2(t).replace(/\(=\)|\(-\)|\(\+\)|^=+/g,' ').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').toUpperCase();
+function adaptKND(wb){
+  const N=wb.SheetNames,find=(...fr)=>N.find(n=>{const t=norm2(n);return fr.every(f=>t.includes(f))&&!t.includes('base')});
+  if(!find('resultado competencia')&&!find('resultado caixa'))return null;
+  const sh=n=>{const ws=wb.Sheets[n];const e=XLSX.utils.decode_range(ws['!ref']||'A1').e;return XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:'',range:{s:{r:0,c:0},e}})};
+  const rows=[],metas=[],seen=new Set(),num=x=>typeof x==='number'?x:numBR(String(x).startsWith('#')?'':x);
+  const add=(arr,code,emp,desc,vals)=>{const k=(arr===metas?'M':'R')+code+'|'+emp;if(!code||seen.has(k))return;seen.add(k);arr.push({code,emp,desc,vals})};
+  const isMonth=c=>typeof c==='string'&&MES.some(m=>norm2(c).startsWith(m))&&norm2(c).length>=4;
+  const runs=L=>{const out=[];let st=-1;for(let k=0;k<=L.length;k++){if(k<L.length&&isMonth(L[k])){if(st<0)st=k}else{if(st>=0&&k-st>=12)for(let j=st;j<st+12;j++)out.push(j);st=-1}}return out};
+  const blocks=aoa=>{let mr=-1;for(let r=0;r<10&&r<aoa.length;r++){if(runs(aoa[r]||[]).length){mr=r;break}}if(mr<0)return null;
+    const mark=w=>{for(let r=0;r<=mr;r++){const k=(aoa[r]||[]).findIndex(c=>norm2(c)===w);if(k>=0)return k}return -1};
+    const mc=runs(aoa[mr]),rc=mark('realizado'),oc=mark('orcado');
+    const real=mc.filter(k=>k>=Math.max(rc,0)&&(oc<0||rc>oc||k<oc)).slice(0,12),orc=oc>=0?mc.filter(k=>k>=oc&&(rc<0||k<rc||rc<oc)).slice(0,12):[];
+    return {mr,real:rc>=0||oc<0?real:[],orc}};
+  const lines=(aoa,pre,ci,di)=>{const b=blocks(aoa);if(!b)return;for(let r=b.mr+1;r<aoa.length;r++){const L=aoa[r]||[],cf=String(L[ci]??'').trim(),d=String(L[di]??'').trim();if(!d)continue;
+    if(/^ebitda\s*-\s*margem/i.test(d))continue;const base=/^ebitda\s*-\s*r/i.test(d)?'EBITDA':slug(d);
+    const rv=b.real.map(k=>num(L[k])),ov=b.orc.map(k=>num(L[k]));
+    const codes=/^\d+$/.test(cf)?[pre+'CF'+cf,pre+base]:[pre+base];codes.forEach(c=>{if(b.real.length)add(rows,c,'',d,rv);if(b.orc.length)add(metas,c,'',d,ov)})}};
+  const dre=find('resultado competencia');if(dre)lines(sh(dre),'DRE.',0,1);
+  const dfc=find('resultado caixa');if(dfc){const a=sh(dfc);let ci=1;for(let r=0;r<8;r++){const k=(a[r]||[]).findIndex(c=>norm2(c).startsWith('cod'));if(k>=0){ci=k;break}}lines(a,'DFC.',ci,ci+1)}
+  const bc=find('bancos');if(bc){const a=sh(bc);for(let r=0;r<a.length-1;r++){const L=a[r]||[],lab=String(L[1]||'').trim();if(lab&&norm2((a[r+1]||[])[1])==='mes'){const H=a[r+1],sf=H.findIndex(c=>norm2(c).startsWith('saldo final'));if(sf<0)continue;const vals=Array(12).fill(null);for(let q=r+2;q<r+14&&q<a.length;q++){const m=MES.findIndex(x=>norm2((a[q]||[])[1]).startsWith(x));if(m>=0)vals[m]=num(a[q][sf])}
+    const code='SALDO.'+slug(lab);add(rows,code,'',lab,vals);if(norm2(lab).startsWith('saldos conso'))add(rows,'SALDO.BANCOS','','Saldo consolidado (bancos + aplicações)',vals)}}}
+  const ft=find('fat');if(ft){const a=sh(ft),emps=cli().empresas;for(let r=0;r<a.length;r++){const L=a[r]||[];const ps=L.map((c,k)=>norm2(c)==='periodos'?k:-1).filter(k=>k>=0);if(!ps.length)continue;
+    ps.forEach(pc=>{let name='';for(let u=r-1;u>=Math.max(0,r-5);u--){const t=String((a[u]||[])[pc]||'').trim();if(t&&!/^cnpj|^faturamento/i.test(t)){name=t;break}}
+      const nn=norm2(name),emp=nn.startsWith('consolidado')?'':(emps.find(e=>nn.includes(norm2(e.nome).split(' ')[0]))?.nome||name);
+      let end=pc+1;while(end<L.length&&String(L[end]).trim())end++;
+      for(let k=pc+1;k<end;k++){const h=String(L[k]).trim(),vals=Array(12).fill(null);for(let q=r+1;q<a.length;q++){const per=String((a[q]||[])[pc]||'');if(/^total/i.test(norm2(per))||!per)break;const m=per.match(/\d{1,2}\/(\d{1,2})/);if(m)vals[+m[1]-1]=num(a[q][k])}
+        add(rows,'FAT.'+slug(h),emp,h+(emp?' · '+emp:' · consolidado'),vals);if(slug(h)==='TOTAL_LIQUIDO')add(rows,'DRE.RECEITA_BRUTA',emp,'Faturamento líquido (compatibilidade)',vals)}});break}}
+  const months=MES.map((_,k)=>k).filter(k=>rows.some(x=>x.vals[k]!=null&&x.vals[k]!==0));
+  return {rows,metas,months,kind:'Base de envio KND ('+[dre&&'DRE',dfc&&'DFC',bc&&'Bancos',ft&&'Faturamento'].filter(Boolean).join(', ')+')'}}
+function runImp(file,aoa){const r=Array.isArray(aoa)?parseSheet(aoa):aoa;if(r.err){S.imp={file,err:r.err,rows:[],months:[],res:[],unused:[]};return}
+  const p=plan(),used=new Set();
+  const res=p.ind.filter(i=>i.cod&&!kids(i).length).map(i=>{const emp=c=>cli().empresas.find(e=>e.id===i.empresa)?.nome||'';const vals=Array(12).fill(null);let msg='';
+    const isF=i.cod.startsWith('='),expr=isF?i.cod.slice(1):i.cod;(expr.match(/[A-Za-z_][A-Za-z0-9_.]*/g)||[]).forEach(c=>used.add(c.toUpperCase()));
+    r.months.forEach(k=>{const o=evalExpr(expr,c=>getv(r.rows,c,emp(),k));if(o.miss)msg='código '+o.miss+' não está na planilha'+(emp()?' para '+emp():'');else if(o.v!=null)vals[k]=isF&&i.tipo==='pct'?o.v*100:o.v});
+    const mvals=Array(12).fill(null);if(r.metas?.length&&!msg)MES.forEach((_,k)=>{const o=evalExpr(expr,c=>getv(r.metas,c,emp(),k));if(!o.miss&&o.v!=null)mvals[k]=isF&&i.tipo==='pct'?o.v*100:o.v});
+    const ok=!msg&&vals.some(x=>x!=null);return {i,emp:emp(),vals,mvals,ok,msg:msg||(ok?'':'sem valores')}});
+  const p2=plan();p2.codes=r.rows.map(x=>({code:x.code,emp:x.emp,desc:x.desc})).slice(0,1500);
+  S.imp={file,parsed:r,kind:r.kind||'Planilha padrão',rows:r.rows,months:r.months,res,hasMeta:res.some(x=>x.mvals.some(v=>v!=null)),unused:[...new Set(r.rows.map(x=>x.code))].filter(c=>!used.has(c))}}
+function readFile(f){if(!f)return;const rd=new FileReader();rd.onload=()=>{try{if(!window.XLSX)throw new Error('Leitor de planilhas não carregou. Verifique a conexão e recarregue a página.');const wb=XLSX.read(new Uint8Array(rd.result),{type:'array',cellDates:true});const ad=adaptKND(wb);if(ad){runImp(f.name,ad);render();return}const ws=wb.Sheets[wb.SheetNames.find(n=>['base','fechamento','dados'].includes(norm2(n)))||wb.SheetNames[0]];runImp(f.name,XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}))}catch(e){S.imp={file:f.name,err:'Não consegui ler o arquivo: '+e.message,rows:[],months:[],res:[],unused:[]}}render()};rd.readAsArrayBuffer(f)}
+const CORE=[['rec','Recebimentos de clientes (caixa)','DFC.RECEITAS_OPERACIONAIS','brl','maior','soma',1],['mc','Margem de contribuição','=DRE.MARGEM_DE_CONTRIBUICAO/DRE.RECEITAS','pct','maior','media',1],['dv','Despesa variável sobre a receita','=DRE.DESPESAS_VARIAVEIS/DRE.RECEITAS','pct','menor','media',1],['df','Despesa fixa sobre a receita','=DRE.DESPESAS_FIXAS/DRE.RECEITAS','pct','menor','media',1],['sc','Saldo de caixa (bancos + aplicações)','SALDO.BANCOS','brl','maior','ultimo',1],['eb','EBITDA','DRE.EBITDA','brl','maior','soma',0],['fr','Fluxo de caixa retido','DFC.FLUXO_DE_CAIXA_RETIDO','brl','maior','soma',0]];
+function fatParts(I,mode){const rs=I.rows.filter(x=>x.code.startsWith('FAT.')&&x.code!=='FAT.TOTAL_LIQUIDO'&&!x.code.startsWith('FAT.PERIODO'));
+  if(mode==='emp')return [...new Set(I.rows.filter(x=>x.code==='FAT.TOTAL_LIQUIDO'&&x.emp).map(x=>x.emp))].map(e=>({nome:'Faturamento '+e,cod:'FAT.TOTAL_LIQUIDO',emp:e}));
+  return rs.filter(x=>!x.emp&&x.vals.some(v=>v)).map(x=>({nome:x.desc.replace(/ · consolidado$/,''),cod:x.code,emp:''}))}
+function coreCard(I){const p=plan(),has=c=>p.ind.some(i=>i.cod===c),fin=p.obj.filter(o=>norm2(p.persp.find(x=>x.id===o.persp)?.nome).startsWith('financ')),pt=fatParts(I,'tipo');
+  return `<div class="card" style="margin-top:16px;border-color:var(--sky)"><h2>3. Criar os indicadores núcleo a partir desta planilha</h2><p class="muted" style="font-size:14px;margin:6px 0 12px">Um clique cria os indicadores que balizam o negócio, já com códigos ligados à base de envio. Depois é só aplicar o fechamento.</p>
+  <div class="grid2"><div><div><label for="coObj">Ligar ao objetivo</label><select id="coObj">${fin.concat(p.obj.filter(o=>!fin.includes(o))).map(o=>`<option value="${o.id}">${esc(o.nome)}</option>`).join('')}<option value="__new">Criar objetivo "Resultado financeiro" na perspectiva Financeira</option></select></div>
+   <div class="cat" style="margin-top:10px"><label><input type="checkbox" class="co" value="fat" ${has('FAT.TOTAL_LIQUIDO')||p.ind.some(i=>i.nome.startsWith('Faturamento')&&kids(i).length)?'':'checked'}><span>Faturamento líquido (mestre)<small>Meta inicial: orçado de Receitas do DRE, quando houver</small></span></label>
+   <div style="padding:6px 0 6px 28px"><label for="coMode">Subindicadores</label><select id="coMode"><option value="tipo">Por tipo de receita (${pt.length})</option><option value="emp">Por empresa</option><option value="nao">Sem subdivisão</option></select><p class="note" style="margin:4px 0 0">Por tipo: ${pt.map(x=>esc(x.nome)).join(', ')}. Devoluções e intercompany entram com o sinal da planilha (negativo).</p></div>
+   ${CORE.map(c=>`<label><input type="checkbox" class="co" value="${c[0]}" ${c[6]&&!has(c[2])?'checked':''} ${has(c[2])?'disabled':''}><span>${c[1]}${has(c[2])?' (já existe)':''}<small>${esc(c[2])}</small></span></label>`).join('')}</div></div>
+  <div class="card" style="background:var(--sea);border:0"><h3>Por que esses</h3><p style="font-size:14px;margin:6px 0 0">Faturamento (competência), margem de contribuição e o peso das despesas fixas e variáveis explicam o resultado; recebimentos e saldo de caixa explicam a liquidez. A diferença entre faturar e receber mostra prazo e inadimplência.</p></div></div>
+  <button class="btn pri" data-act="mkCore" style="margin-top:12px">Criar indicadores selecionados</button></div>`}
+function bench(cut){return db.clientes.map(c=>{const p=c.planos.filter(x=>x.base).at(-1);if(!p)return null;norm(p);const B=p.base,ms=B.months.filter(k=>cut==='ult'||k<=+cut);if(!ms.length)return null;
+  const S1=(o,code)=>{const a=o[code];if(!a)return null;let t=null;ms.forEach(k=>{if(a[k]!=null)t=(t||0)+a[k]});return t};
+  const fat=S1(B.real,'FAT.TOTAL_LIQUIDO')??S1(B.real,'DRE.RECEITAS'),rec=S1(B.real,'DRE.RECEITAS')??fat,ro=S1(B.real,'DRE.RESULTADO_OPERACIONAL_ANTES_FINANCEIRO'),eb=S1(B.real,'DRE.EBITDA'),mc=S1(B.real,'DRE.MARGEM_DE_CONTRIBUICAO');
+  const cx=B.real['SALDO.BANCOS'],lm=ms[ms.length-1],prev=CP;CP=p;const bsc=avg(p.persp.map(pe=>perPerf(p,pe)));CP=prev;
+  const F_=['F','O'].reduce((a,f)=>a+sum(p,f),0)-['W','T'].reduce((a,f)=>a+sum(p,f),0);
+  return {id:c.id,nome:c.nome,seg:c.segmento,ex:!!c.ex,meses:MES[ms[0]]+'–'+MES[lm],fat,fatOrc:S1(B.meta,'DRE.RECEITAS'),rec,ro,mo:rec&&ro!=null?ro/rec:null,mc:rec&&mc!=null?mc/rec:null,eb:rec&&eb!=null?eb/rec:null,caixa:cx?cx[lm]:null,bsc,fav:p.swot.length?F_:null}}).filter(Boolean)}
+function exClients(){const mk=(nome,seg,base,mg,ro,cx,seed)=>{let r=seed;const rnd=()=>(r=r*16807%2147483647)/2147483647;const months=[0,1,2,3,4,5,6,7,8,9];
+  const fat=MES.map((_,k)=>k<10?Math.round(base*(0.85+rnd()*0.3)):null),orc=MES.map(()=>Math.round(base));const A=f=>fat.map(v=>v==null?null:Math.round(v*f*(0.9+rnd()*0.2)));
+  return {id:'ex_'+seed,ex:true,nome:nome+' (exemplo)',segmento:seg,empresas:[{id:uid(),nome}],divisoes:[{id:uid(),nome:'Geral'}],planos:[norm({id:uid(),nome:'Plano 2027',ano:2027,canvas:[],swot:[],base:{quando:new Date().toISOString(),months,real:{'FAT.TOTAL_LIQUIDO':fat,'DRE.RECEITAS':fat,'DRE.MARGEM_DE_CONTRIBUICAO':A(mg),'DRE.EBITDA':A(ro+0.03),'DRE.RESULTADO_OPERACIONAL_ANTES_FINANCEIRO':A(ro),'SALDO.BANCOS':fat.map(v=>v==null?null:Math.round(base*cx*(0.8+rnd()*0.4)))},meta:{'DRE.RECEITAS':orc}}})]}};
+  return [mk('Agropecuária Serra Verde','Varejo agro',3200000,0.34,0.06,1.4,11),mk('Clínica Vet Horizonte','Serviços veterinários',900000,0.52,0.14,0.8,29),mk('Rações Vale do Sul','Indústria de nutrição animal',7800000,0.27,-0.02,0.5,47)]}
+function exportJSON(){return JSON.stringify({app:'KND Estratégia',v:2,exportado:new Date().toISOString(),db})}
+function importJSON(t){const o=JSON.parse(t);const d=o.db||o;if(!d.clientes)throw new Error('Formato não reconhecido');if(SERVER){d.clientes.forEach(c=>{db.clientes=db.clientes.filter(x=>x.id!==c.id);db.clientes.push(c)});S.cli=null;S.plan=null;save();return}if(!d.users)throw new Error('Formato não reconhecido');db=d;S.cli=null;S.plan=null;Store.save(db)}
+const v=id=>document.getElementById(id)?.value??'';
+
+function act(a,d){
+  const p=plan(),c=cli();
+  switch(a){
+  case 'pick':S.pick=d.id;render();break;
+  case 'logout':if(SERVER){sb.auth.signOut();db={v:2,clientes:[],users:[]};synced={}}S.user=null;render();break;
+  case 'toggleSign':S.signup=!S.signup;S.lerr='';render();break;
+  case 'loadDemo':{const d=seed();d.clientes.forEach(c=>{if(!db.clientes.find(x=>x.id===c.id))db.clientes.push(c)});save();break}
+  case 'saveAcc':{const id=d.id,pap=v('pp_'+id),cs=[...document.querySelectorAll(`.uc[data-u="${id}"]:checked`)].map(x=>x.dataset.c);(async()=>{try{let r=await sb.from('profiles').update({papel:pap}).eq('id',id);if(r.error)throw r.error;r=await sb.from('acessos').delete().eq('user_id',id);if(r.error)throw r.error;if(cs.length){r=await sb.from('acessos').insert(cs.map(c=>({user_id:id,cliente_id:c})));if(r.error)throw r.error}const u=db.users.find(x=>x.id===id);u.papel=pap;u.clientes=cs;setSync('Acessos salvos');render()}catch(e){setSync('Erro: '+e.message)}})();break}
+  case 'go':S.view=d.v;render();break;
+  case 'close':S.modal=null;render();break;
+  case 'openCli':S.cli=d.id;S.plan=cli().planos.at(-1)?.id;S.view='cadastro';render();break;
+  case 'usePlan':S.plan=d.id;render();break;
+  case 'saveCli':c.nome=v('cNome').trim()||c.nome;c.segmento=v('cSeg').trim();save();break;
+  case 'addl':{const n=v('n_'+d.k).trim();if(n){c[d.k].push({id:uid(),nome:n});save()}break}
+  case 'rm':c[d.k]=c[d.k].filter(x=>x.id!==d.id);save();break;
+  case 'addPlan':{const n=v('pNome').trim()||('Plano '+v('pAno'));const np=norm({id:uid(),nome:n,ano:+v('pAno'),canvas:[],swot:[]});c.planos.push(np);S.plan=np.id;save();break}
+  case 'addCli':{const n=v('ncNome').trim();if(!n)break;const nc={id:uid(),nome:n,segmento:v('ncSeg').trim(),empresas:[{id:uid(),nome:n}],divisoes:[{id:uid(),nome:'Geral'}],planos:[{id:uid(),nome:'Plano '+(new Date().getFullYear()+1),ano:new Date().getFullYear()+1,canvas:[],swot:[]}]};db.clientes.push(nc);S.cli=nc.id;S.plan=nc.planos[0].id;S.view='cadastro';save();break}
+  case 'addUser':{const n=v('nuNome').trim();if(!n)break;db.users.push({id:uid(),nome:n,papel:v('nuPap'),clientes:[v('nuCli')]});save();break}
+  case 'reset':db=seed();S.cli=null;S.plan=null;S.user=null;save();break;
+  case 'newSw':swModal(null,d.f);break;
+  case 'editSw':swModal(d.id);break;
+  case 'saveSw':{const o={fator:v('sF'),nome:v('sN').trim(),i:+v('sI'),a:+v('sA'),t:+v('sT'),divisao:v('sD'),vigencia:v('sV'),ativo:document.getElementById('sAt').checked,canvas:[...document.querySelectorAll('.lk:checked')].map(x=>x.value)};if(!o.nome){document.getElementById('sN').focus();break}
+    if(d.id)Object.assign(p.swot.find(s=>s.id===d.id),o);else p.swot.push({id:uid(),...o});S.modal=null;save();break}
+  case 'delSw':p.swot=p.swot.filter(s=>s.id!==d.id);S.modal=null;save();break;
+  case 'newCv':cvModal(null,d.b);break;
+  case 'editCv':cvModal(d.id);break;
+  case 'cor':S.tmpCor=+d.i;document.querySelectorAll('.sw').forEach((e,i)=>e.classList.toggle('on',i===S.tmpCor));break;
+  case 'saveCv':{const o={bloco:v('cB'),nome:v('cN').trim(),desc:v('cD'),cor:S.tmpCor};if(!o.nome){document.getElementById('cN').focus();break}
+    if(d.id)Object.assign(p.canvas.find(x=>x.id===d.id),o);else p.canvas.push({id:uid(),...o});S.modal=null;save();break}
+  case 'saveFilo':['negocio','proposito','missao','visao'].forEach(k=>p.filo[k]=v('f_'+k));save();break;
+  case 'addf':{const n=v('nf_'+d.k).trim();if(n){['negocio','proposito','missao','visao'].forEach(k=>{const el=document.getElementById('f_'+k);if(el)p.filo[k]=el.value});p.filo[d.k].push({id:uid(),nome:n});save()}break}
+  case 'rmf':p.filo[d.k]=p.filo[d.k].filter(x=>x.id!==d.id);save();break;
+  case 'newPe':peModal();break;
+  case 'edPe':peModal(d.id);break;
+  case 'savePe':{const n=v('peN').trim();if(!n)break;if(d.id)p.persp.find(x=>x.id===d.id).nome=n;else p.persp.push({id:uid(),nome:n});S.modal=null;save();break}
+  case 'delPe':if(p.obj.some(o=>o.persp===d.id)){document.querySelector('.dlg .note').textContent='Mova ou exclua os objetivos desta perspectiva antes de excluí-la.';break}p.persp=p.persp.filter(x=>x.id!==d.id);S.modal=null;save();break;
+  case 'mvPe':{const k=p.persp.findIndex(x=>x.id===d.id),j=k+(+d.d);[p.persp[k],p.persp[j]]=[p.persp[j],p.persp[k]];save();break}
+  case 'newOb':obModal(null,d.pe);break;
+  case 'edOb':obModal(d.id);break;
+  case 'saveOb':{const o={nome:v('oN').trim(),persp:v('oP'),desc:v('oD'),swot:[...document.querySelectorAll('.lk:checked')].map(x=>x.value)};if(!o.nome){document.getElementById('oN').focus();break}if(d.id)Object.assign(p.obj.find(x=>x.id===d.id),o);else p.obj.push({id:uid(),...o});S.modal=null;save();break}
+  case 'delOb':p.obj=p.obj.filter(x=>x.id!==d.id);p.ind=p.ind.filter(i=>i.obj!==d.id);S.modal=null;save();break;
+  case 'newInd':if(!p.obj.length){S.view='bsc';obModal();break}indModal(null,d.o);break;
+  case 'edInd':indModal(d.id);break;
+  case 'fillMeta':{const a=v('mt0');MES.forEach((_,k)=>{document.getElementById('mt'+k).value=a});break}
+  case 'saveInd':{const n=v('iN').trim();if(!n){document.getElementById('iN').focus();break}const base=d.id?p.ind.find(x=>x.id===d.id):newInd();const hk=d.id&&kids(base).length;const pai=v('iPai');Object.assign(base,{nome:n,obj:pai?(p.ind.find(x=>x.id===pai)?.obj||v('iO')):v('iO'),pai,sinal:v('iSg'),tipo:v('iT'),pol:v('iPo'),cons:v('iC'),divisao:v('iD'),empresa:v('iE'),tol:+v('iTo')||0});if(!hk){base.cod=v('iCod').trim();base.meses=MES.map((_,k)=>({meta:v('mt'+k),real:v('rl'+k)}))}else if(!document.getElementById('mt0').disabled){base.meses=MES.map((_,k)=>({meta:v('mt'+k),real:base.meses[k].real}))}if(!d.id)p.ind.push(base);const syncObj=x=>kids(x).forEach(k=>{k.obj=x.obj;syncObj(k)});syncObj(base);S.modal=null;save();break}
+  case 'addKid':{const n=v('iN').trim();if(n){const base=p.ind.find(x=>x.id===d.id);base.nome=n}indModal(null,null,d.id);break}
+  case 'delInd':p.ind.forEach(x=>{if(x.pai===d.id)x.pai=''});p.ind=p.ind.filter(x=>x.id!==d.id);S.modal=null;save();break;
+  case 'fca':fcaModal(d.id,+d.m);break;
+  case 'saveFca':{const i=p.ind.find(x=>x.id===d.id),m=+d.m;if(!kids(i).length)i.meses[m]={meta:v('xM'),real:v('xR')};const f={fato:v('xF').trim(),causa:v('xC').trim(),acao:v('xA').trim(),resp:v('xP').trim(),prazo:v('xD')};if(f.causa||f.acao||(i.fca[m]&&f.fato))i.fca[m]=f;S.modal=null;save();break}
+  case 'delFca':delete p.ind.find(x=>x.id===d.id).fca[+d.m];S.modal=null;save();break;
+  case 'catalog':if(!p.obj.length){S.view='bsc';obModal();break}catModal();break;
+  case 'addCat':{const o=v('cO');document.querySelectorAll('.ck:checked').forEach(x=>{const c=CAT[+x.value];p.ind.push({...newInd(o),nome:c[1],tipo:c[2],pol:c[3],cons:c[4],cod:c[5]})});S.modal=null;S.view='ind';save();break}
+  case 'applyImp':{const I=S.imp,mm=v('metaMode')||'nao';let n=0;I.res.filter(r=>r.ok).forEach(r=>{I.months.forEach(k=>{if(r.vals[k]!=null)r.i.meses[k].real=String(Math.round(r.vals[k]*100)/100)});if(mm!=='nao')MES.forEach((_,k)=>{if(r.mvals[k]!=null&&(mm==='todas'||r.i.meses[k].meta===''))r.i.meses[k].meta=String(Math.round(r.mvals[k]*100)/100)});n++});p.fech.push({quando:new Date().toISOString(),arquivo:I.file,meses:I.months.map(k=>MES[k]).join(', '),n});{const keep=x=>!x.emp&&!/\.CF\d/.test(x.code),real={},meta={};(I.parsed.rows||[]).forEach(x=>{if(keep(x)&&!real[x.code])real[x.code]=x.vals.map(v=>v==null?null:Math.round(v*100)/100)});(I.parsed.metas||[]).forEach(x=>{if(keep(x)&&!meta[x.code])meta[x.code]=x.vals.map(v=>v==null?null:Math.round(v*100)/100)});p.base={quando:new Date().toISOString(),months:I.months,real,meta}}S.imp=null;S.view='ind';save();break}
+  case 'mkCore':{const I=S.imp,sel=[...document.querySelectorAll('.co:checked')].map(x=>x.value);let o=v('coObj');
+    if(o==='__new'||!o){const pe=p.persp.find(x=>norm2(x.nome).startsWith('financ'))||p.persp[0];const no={id:uid(),persp:pe.id,nome:'Resultado financeiro',desc:'',swot:[]};p.obj.push(no);o=no.id}
+    const eid=n=>c.empresas.find(e=>norm2(e.nome)===norm2(n))?.id||'';
+    if(sel.includes('fat')){const m={...newInd(o),nome:'Faturamento líquido',tipo:'brl',pol:'maior',cons:'soma'},mode=v('coMode');
+      const om=(I.parsed.metas||[]).find(x=>x.code==='DRE.RECEITAS'&&!x.emp);if(om)m.meses=MES.map((_,k)=>({meta:om.vals[k]==null?'':String(Math.round(om.vals[k])),real:''}));
+      if(mode==='nao')m.cod='FAT.TOTAL_LIQUIDO';p.ind.push(m);
+      if(mode!=='nao')fatParts(I,mode).forEach(x=>p.ind.push({...newInd(o),nome:x.nome,pai:m.id,sinal:'+',tipo:'brl',pol:/DEVOLU|INTERCOMP/.test(x.cod)?'menor':'maior',cons:'soma',cod:x.cod,empresa:eid(x.emp)}))}
+    CORE.filter(x=>sel.includes(x[0])).forEach(x=>p.ind.push({...newInd(o),nome:x[1],cod:x[2],tipo:x[3],pol:x[4],cons:x[5]}));
+    runImp(I.file,I.parsed);save();break}
+  case 'addEx':db.clientes=db.clientes.filter(x=>!x.ex).concat(exClients());save();break;
+  case 'rmEx':db.clientes=db.clientes.filter(x=>!x.ex);save();break;
+  case 'copyData':{const m=document.getElementById('cpMsg');try{navigator.clipboard.writeText(exportJSON()).then(()=>{m.textContent='Copiado. Cole na outra versão em "Importar".'},()=>{m.textContent='O navegador bloqueou a cópia; use "Baixar arquivo .json".'})}catch(e){m.textContent='O navegador bloqueou a cópia; use "Baixar arquivo .json".'}break}
+  case 'dlData':{const m=document.getElementById('cpMsg');try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportJSON()],{type:'application/json'}));a.download='knd-estrategia-dados-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();m.textContent='Arquivo gerado. Se nada baixou, este ambiente bloqueia downloads: use "Copiar".'}catch(e){m.textContent='Download bloqueado aqui; use "Copiar todos os dados".'}break}
+  case 'reloadUsers':loadServer(S.user).then(()=>{S.view='usuarios';render()}).catch(e=>setSync('Erro: '+e.message));break;
+  case 'impData':{const m=document.getElementById('impMsg');try{importJSON(v('pasteData'));S.view='clientes';render()}catch(e){m.textContent='Não consegui importar: '+e.message;m.className='note warn'}break}
+  case 'delCv':p.canvas=p.canvas.filter(x=>x.id!==d.id);p.swot.forEach(s=>s.canvas=s.canvas.filter(k=>k!==d.id));S.modal=null;save();break;
+  }
+}
+
+function render(){
+  const r=document.getElementById('root');
+  if(!S.user){r.innerHTML=login();return}
+  const cs=myClients();
+  if(!cs.find(c=>c.id===S.cli)){S.cli=cs[0]?.id||null;S.plan=null}
+  if(cli()&&!plan())S.plan=cli().planos.at(-1)?.id||null;
+  if(me().papel==='gestor'&&['clientes','usuarios','painel'].includes(S.view))S.view='swot';if(me().papel==='consultor'&&S.view==='painel')S.view='clientes';
+  r.innerHTML=shell();
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;
+  if(t.dataset.act==='closeBg'&&e.target!==t)return;
+  act(t.dataset.act==='closeBg'?'close':t.dataset.act,t.dataset);
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='selCli'){S.cli=e.target.value;S.plan=null;render()}
+  if(e.target.id==='selPlan'){S.plan=e.target.value;render()}
+  if(['sI','sA','sT'].includes(e.target.id)){const el=document.getElementById('pwv');if(el)el.textContent='Peso '+(+v('sI'))*(+v('sA'))*(+v('sT'))}
+});
+document.addEventListener('submit',async e=>{if(e.target.id==='lfs'){e.preventDefault();const em=v('lemail').trim(),pw=v('lsenha');S.lemail=em;S.lerr='';
+    try{let r;if(S.signup){r=await sb.auth.signUp({email:em,password:pw,options:{data:{nome:v('lnome').trim()}}});if(r.error)throw r.error;if(!r.data.session){S.signup=false;S.lerr='Conta criada. Confirme pelo e-mail e depois entre.';render();return}}
+      else{r=await sb.auth.signInWithPassword({email:em,password:pw});if(r.error)throw r.error}
+      S.signup=false;await loadServer(r.data.session.user.id);render()}catch(er){S.lerr=/invalid login/i.test(er.message)?'E-mail ou senha incorretos.':er.message;render()}return}
+  if(e.target.id==='lf'){e.preventDefault();S.user=S.pick;S.view=me().papel==='gestor'?'swot':'swot';S.cli=null;render()}});
+document.addEventListener('change',e=>{if(e.target.id==='fx')readFile(e.target.files[0]);if(e.target.id==='cut'){S.cut=e.target.value;render()}if(e.target.id==='anon'){S.anon=e.target.checked;render()}if(e.target.id==='fjson'&&e.target.files[0]){const rd=new FileReader();rd.onload=()=>{try{importJSON(rd.result);S.view='clientes';render()}catch(er){const m=document.getElementById('impMsg');if(m){m.textContent='Não consegui importar: '+er.message;m.className='note warn'}}};rd.readAsText(e.target.files[0])}});
+document.addEventListener('dragover',e=>{const d=e.target.closest?.('#drop');if(d){e.preventDefault();d.classList.add('on')}});
+document.addEventListener('dragleave',e=>{const d=e.target.closest?.('#drop');if(d)d.classList.remove('on')});
+document.addEventListener('drop',e=>{const d=e.target.closest?.('#drop');if(d){e.preventDefault();readFile(e.dataTransfer.files[0])}});
+document.addEventListener('contextmenu',e=>{const t=e.target.closest('[data-act=fca]');if(t){e.preventDefault();act('fca',t.dataset)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.modal){S.modal=null;render()}});
+async function boot(){if(SERVER){try{const {data}=await sb.auth.getSession();if(data.session)await loadServer(data.session.user.id)}catch(e){S.lerr='Não consegui conectar ao servidor: '+e.message}}render()}
+window.__knd={bench,exportJSON,importJSON,adaptKND,seed,peso,score,sum,ytd,objPerf,att,parseSheet,evalExpr,runImp,S,db:()=>db,plan:()=>plan(),render:()=>render()};
+boot();
+}
+</script>
+</body>
+</html>
