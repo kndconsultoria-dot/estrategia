@@ -1286,6 +1286,7 @@ const KND = (() => {
           hist.fat[ano] = cats;
         }
       } catch (e) { }
+      try { if (a.bancos) { hist.bancos = hist.bancos || {}; hist.bancos[ano] = readBancos(a.bancos.grid); } } catch (e) { }
       try { if (a.competencia) hist.comp[ano] = readCompetencia(a.competencia.grid).map(r => ({ code: r.code, name: r.name, v: r.v.slice(12) })); } catch (e) { }
     }
     // Treasy com coluna "Histórico": vira o ano anterior (caixa e realizado do orçado), se nada melhor foi solto
@@ -1665,6 +1666,140 @@ if (typeof module !== 'undefined') module.exports = Charts;
       L.CAIXA.push(`Retido no mês: ${b(fmtC(rm))}${r ? `; mês anterior: ${fmtC(c.n1.RET.y[y][r - 1])}` : ''}`);
     }
     return L;
+  }
+  // ------------------------------------------------------------------ OPR em grade (modelo Excel KND)
+  const OPR_ROWS = [
+    { k: 'caixa', n: '💰 Caixa Disponível', t: 'R', mm: false, auto: true, src: 'Bancos · saldo final do mês' },
+    { k: 'rec', n: '📈 Receita Total Gerencial', t: 'R', mm: false, auto: true, src: '3 - Resultado Competência · Receitas (acumulado)' },
+    { k: 'gv', n: '📉  Gastos Variaveis-% Receita Bruta (ROB)', t: 'P', mm: true, auto: true, src: '3 - Resultado Competência · Despesas Variáveis (acumulado %)' },
+    { k: 'gf', n: '📉  Gastos Fixos-% Receita Bruta (ROB)', t: 'P', mm: true, auto: true, src: '3 - Resultado Competência · Despesas Fixas (acumulado %)' },
+    { k: 'ro', n: '🧮 Resultado (Lucro) Operacional  Gerencial', t: 'R', mm: false, auto: true, src: '3 - Resultado Competência · Resultado Operacional antes do Financeiro (acumulado)' },
+    { k: 'est', n: '🎯 Estoque', t: 'R', mm: true, src: 'Contábil' },
+    { k: 'end', n: '📉 Endividamento', t: 'R', mm: true, src: 'Financeiro' },
+    { k: 'ina', n: '🫰 Receita: total inadimplência', t: 'R', mm: true, src: 'KPI Financeiro' },
+    { k: 'car', n: '🎯 Contas a Receber', t: 'R', mm: true, src: 'Contábil' },
+    { k: 'ebt', n: '💲 EBITDA Contabil', t: 'R', mm: false, src: 'Contábil' },
+    { k: 'mebt', n: '💲 Margem EBITDA Contabil', t: 'P', mm: false, src: 'Contábil' },
+    { k: 'fol', n: '📤 Folha de pagamento do mês (nominal) grupo', t: 'R', mm: true, src: 'Competência' },
+    { k: 'fre', n: '📤 Frete Geral % faturamento', t: 'P', mm: true, src: 'Comercial / logística' },
+    { k: 'cap', n: '🏗️ Capex (Imobilizado)', t: 'R', mm: false, src: 'Contábil' },
+  ];
+  ST.opr = ST.opr || { vals: {}, com: {}, ia: {} };
+  function oprLoad() { if (window.KNDOprLoad) { try { const mm = M(), o = window.KNDOprLoad(mm.caixa ? mm.caixa.cur : mm.ano, mm.ref); if (o) ST.opr = { vals: o.vals || {}, com: o.com || {}, ia: o.ia || {} }; } catch (e) { } } }
+  function oprSave() { if (window.KNDOprSave) { try { const mm = M(); window.KNDOprSave(mm.caixa ? mm.caixa.cur : mm.ano, mm.ref, JSON.parse(JSON.stringify(ST.opr))); } catch (e) { } } }
+  function oprDados() {
+    const m = M(), r = m.ref, o = m.orc, bk = m.bancos, y = m.caixa ? m.caixa.cur : m.ano, p = y - 1;
+    const H = (o && o.hist) || {}, hb = (m.hist && m.hist.bancos) || {};
+    const S = (v) => v ? sumTo(v, r) : null, A = v => v == null ? null : Math.abs(v);
+    const rat = (a, b) => a == null || b == null || Math.abs(b) < 0.5 ? null : Math.abs(a) / Math.abs(b);
+    const cur = k => o && o.n1[k] ? S(o.n1[k].real) : null, orc = k => o && o.n1[k] ? S(o.n1[k].orc) : null, ant = k => H[p] && H[p][k] ? S(H[p][k]) : null;
+    const auto = {
+      caixa: { a: bk ? bk.total.fim[r] : null, b: hb[p] ? hb[p].total.fim[r] : null, o: null },
+      rec: { a: cur('ENT'), b: ant('ENT'), o: orc('ENT') },
+      gv: { a: rat(cur('VAR'), cur('ENT')), b: rat(ant('VAR'), ant('ENT')), o: rat(orc('VAR'), orc('ENT')) },
+      gf: { a: rat(cur('FIX'), cur('ENT')), b: rat(ant('FIX'), ant('ENT')), o: rat(orc('FIX'), orc('ENT')) },
+      ro: { a: cur('ROA'), b: ant('ROA'), o: orc('ROA') },
+    };
+    return OPR_ROWS.map(x => {
+      const man = ST.opr.vals[x.k] || {}, au = auto[x.k] || {}, pick = c => man[c] != null && man[c] !== '' ? +man[c] : (au[c] != null ? au[c] : null);
+      const a = pick('a'), b = pick('b'), oo = pick('o');
+      const va = a == null || b == null || b === 0 ? null : (a - b) / Math.abs(b), vo = a == null || oo == null || oo === 0 ? null : (a - oo) / Math.abs(oo);
+      return { ...x, a, b, o: oo, va, vo, man: !!(man.a != null || man.b != null || man.o != null), com: ST.opr.com[x.k] || '' };
+    });
+  }
+  const oprFmt = (v, tp) => v == null ? '' : tp === 'P' ? new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v * 100) + '%' : new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
+  const oprPct = v => v == null ? '' : new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v * 100) + '%';
+  function sOPRGrid() {
+    oprLoad();
+    const m = M(), r = m.ref, y = m.caixa ? m.caixa.cur : m.ano, p = y - 1, rows = oprDados();
+    const NAVY = '#0C3F76';
+    const vc = (d, mm) => { if (d == null) return `<td class="og-v"></td>`; const g = mm ? d <= 0 : d >= 0; return `<td class="og-v" style="background:${g ? '#C6EFCE' : '#FFC7CE'};color:${g ? '#006100' : '#9C0006'}">${oprPct(d)}</td>`; };
+    const aj = (x, c) => { const o = ST.opr.vals[x.k] || {}; return o[c] != null && o[c] !== ''; };
+    const inp = (x, c, v) => `<input class="og-in${aj(x, c) ? ' aj' : ''}" data-opr="${x.k}" data-c="${c}" value="${v == null ? '' : esc(oprFmt(v, x.t))}" placeholder="—" title="${aj(x, c) ? 'Valor ajustado à mão. Apague o campo para voltar ao valor automático.' : x.auto ? 'Valor automático do fechamento. Digite outro valor para ajustar.' : 'Digite o valor.'}" aria-label="${esc(x.n)} ${c}">`;
+    const cell = (x, c, v, bg, bold) => `<td class="og-n" style="${bg ? 'background:' + bg + ';' : ''}${bold ? 'font-weight:700' : ''}">${inp(x, c, v)}${aj(x, c) && x.auto ? '<span class="og-aj no-print">ajustado</span>' : ''}</td>`;
+    const body = rows.map(x => `<tr><td class="og-l">${esc(x.n)}</td>${cell(x, 'a', x.a, '#BDD7EE', true)}${cell(x, 'b', x.b, '#F8CBAD', true)}${cell(x, 'o', x.o, '', true)}${vc(x.va, x.mm)}${vc(x.vo, x.mm)}<td class="og-c"><div class="ed" contenteditable="true" data-oprc="${x.k}">${esc(x.com)}</div>${ST.opr.ia[x.k] ? '<span class="og-ia no-print">agente</span>' : ''}</td></tr>`).join('');
+    const empresas = window.KNDEmpresas ? window.KNDEmpresas() : (m.cliente || '');
+    const corpo = `<style>
+      .og{font-family:Aptos,'Segoe UI',system-ui,sans-serif;font-size:11px}
+      .og .cab td{padding:1px 8px;font-size:11px}.og .cab td:first-child{background:${NAVY};color:#fff;font-weight:700;width:96px}.og .cab td:last-child{font-weight:700}
+      .og table.gr{border-collapse:collapse;width:100%;table-layout:fixed}
+      .og .gr th{background:${NAVY};color:#fff;font-weight:700;font-size:10.5px;padding:5px 4px;border:1px solid #fff;text-align:center}
+      .og .gr td{border:1px solid #BFBFBF;padding:3px 5px;vertical-align:middle}
+      .og .og-l{font-size:11px;font-family:'Segoe UI Emoji','Segoe UI',sans-serif}.og .og-n{text-align:center;font-size:10.5px}.og .og-v{text-align:center;font-size:10.5px}
+      .og .og-c{font-size:9.5px;line-height:1.25;text-align:left;position:relative}.og .og-c .ed{min-height:1.2em}
+      .og .og-in{width:100%;border:1px solid transparent;background:transparent;font:inherit;font-weight:700;text-align:center;padding:1px 2px;border-radius:3px;color:inherit}
+      .og .og-in:hover{border-color:#9db3cc}.og .og-in:focus{outline:2px solid #0C3F76;background:#fff}.og .og-in:placeholder-shown{border:1px dashed #9db3cc}
+      .og .og-in.aj{color:#7a3e00;font-style:italic}.og .og-n{position:relative}.og .og-aj{position:absolute;left:2px;top:-1px;font-size:7.5px;color:#7a3e00;font-weight:600}
+      .og .cab .ed{outline:0}.og .og-l .ed{outline:0}
+      .og .og-ia{position:absolute;right:3px;bottom:2px;font-size:8px;background:#e8f4fd;border:1px solid #7fc4ee;border-radius:9px;padding:0 5px;color:#0C3F76}
+      .og .nota{font-size:10px;color:#444;margin-top:4px}
+      @media print{.og .og-in{border:0}}
+      body:not(.apresentando) .og .og-tools{display:flex}
+      .og .og-tools{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+      .og .og-tools button{font:600 12px system-ui;border:1px solid #0C3F76;background:#fff;color:#0C3F76;border-radius:6px;padding:4px 10px;cursor:pointer}
+    </style><div class="og">
+      <table class="cab"><tr><td>Empresa:</td><td>${editavel('oprcab-emp', esc(empresas))}</td></tr><tr><td>Período:</td><td>${editavel('oprcab-per', `Jan–${MES3[r]} ${y}`)}</td></tr><tr><td>Comparativo:</td><td>${editavel('oprcab-cmp', `YTD ${y} vs. YTD ${p} vs. Orçamento ${y}`)}</td></tr></table>
+      <table class="gr" style="margin-top:6px"><colgroup><col style="width:24%"><col style="width:9.5%"><col style="width:9.5%"><col style="width:9.5%"><col style="width:7%"><col style="width:7%"><col></colgroup>
+      <thead><tr><th>Indicador</th><th>${y}</th><th>${p}</th><th>Orçamento ${y}</th><th>Var vs. ${p}</th><th>Var vs. Orç</th><th>Comentário Estratégico</th></tr></thead><tbody>${body}
+      <tr><td colspan="7" class="og-l" style="font-size:10px">Outros indices como Ticket médio, carteira de clientes, % de bonificação</td></tr></tbody></table>
+      <div class="og-tools no-print"><span style="font-size:11px;color:#667;margin-right:auto">Todas as células podem ser ajustadas: clique e digite (ex.: 1.234.567,89 ou 24,2%). Valor automático alterado fica em itálico ("ajustado"); apague o campo para voltar ao automático. Comentários e cabeçalho: clique no texto.</span><button type="button" data-oprxlsx>Baixar OPR (.xlsx)</button></div></div>`;
+    return slide('oprgrid', 'Abertura', 'OPR – One Page Report', corpo, { tag: 'One Page Report' });
+  }
+  const parseBR = (s, tp) => { s = String(s || '').trim(); if (!s) return null; const pc = /%$/.test(s) || tp === 'P'; s = s.replace(/[R$\s%]/g, ''); if (/,/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); const v = parseFloat(s); if (!isFinite(v)) return null; return pc ? v / 100 : v; };
+  function oprBind() {
+    document.querySelectorAll('[data-opr]').forEach(el => el.addEventListener('change', () => {
+      const row = OPR_ROWS.find(x => x.k === el.dataset.opr); const v = parseBR(el.value, row.t);
+      ST.opr.vals[row.k] = ST.opr.vals[row.k] || {}; if (v == null) delete ST.opr.vals[row.k][el.dataset.c]; else ST.opr.vals[row.k][el.dataset.c] = v; oprSave(); rerenderKeep();
+    }));
+    document.querySelectorAll('[data-oprc]').forEach(el => el.addEventListener('input', () => { ST.opr.com[el.dataset.oprc] = el.innerText.trim(); delete ST.opr.ia[el.dataset.oprc]; clearTimeout(oprBind.t); oprBind.t = setTimeout(oprSave, 600); }));
+    document.querySelectorAll('[data-opr]').forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } }));
+    document.querySelectorAll('[data-oprxlsx]').forEach(el => el.addEventListener('click', baixarOPR));
+  }
+  function loadExcelJS() { return window.ExcelJS ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js'; s.onload = ok; s.onerror = () => no(new Error('não consegui carregar o gerador de Excel')); document.head.appendChild(s); }); }
+  async function baixarOPR() {
+    try { await loadExcelJS(); } catch (e) { return alert(e.message); }
+    const m = M(), r = m.ref, y = m.caixa ? m.caixa.cur : m.ano, p = y - 1, rows = oprDados();
+    const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet(`${MES3[r].toLowerCase()}-${String(y).slice(2)}`, { views: [{ showGridLines: false }] });
+    const NAVY = 'FF0C3F76', thin = { style: 'thin', color: { argb: 'FFBFBFBF' } }, brd = { top: thin, left: thin, bottom: thin, right: thin };
+    [44.1, 14.7, 14.7, 14.7, 10, 10, 104.4, 3, 11.1, 60].forEach((w, i) => ws.getColumn(i + 1).width = w);
+    const txt = (k, d) => { const h = ST.edit[k]; if (h == null) return d; const e = document.createElement('div'); e.innerHTML = h; return e.innerText.trim(); };
+    const cab = [['Empresa:', txt('oprcab-emp', window.KNDEmpresas ? window.KNDEmpresas() : (m.cliente || ''))], ['Período: ', txt('oprcab-per', `Jan–${MES3[r]} ${y}`)], ['Comparativo: ', txt('oprcab-cmp', `YTD ${y} vs. YTD ${p} vs. Orçamento ${y}`)]];
+    cab.forEach((c, i) => { const rr = ws.getRow(i + 2); rr.height = 15; rr.getCell(1).value = c[0]; rr.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: NAVY } }; rr.getCell(1).font = { name: 'Aptos', size: 11, bold: true, color: { argb: 'FFFFFFFF' } }; rr.getCell(2).value = c[1]; rr.getCell(2).font = { name: 'Aptos Narrow', size: 11, bold: true }; });
+    const hd = ws.getRow(5); hd.height = 40.2;
+    ['Indicador', y, p, `Orçamento ${y}`, `Var vs. ${p}`, 'Var vs. Orç', 'Comentário Estratégico', '', 'Status de atualização', 'Origem'].forEach((v, i) => { if (i === 7) return; const c = hd.getCell(i + 1); c.value = v; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: NAVY } }; c.font = { name: 'Aptos', size: i > 7 ? 9 : 10, bold: true, color: { argb: 'FFFFFFFF' } }; c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; });
+    rows.forEach((x, i) => {
+      const n = 6 + i, rr = ws.getRow(n); rr.height = x.com ? Math.min(90, 18 + Math.ceil(x.com.length / 120) * 13) : 30;
+      const fmtN = x.t === 'P' ? '0.00%' : '#,##0.00';
+      rr.getCell(1).value = x.n; rr.getCell(1).font = { name: 'Segoe UI Emoji', size: 11 }; rr.getCell(1).alignment = { vertical: 'middle', wrapText: true };
+      [['a', 2, 'FFBDD7EE'], ['b', 3, 'FFF8CBAD'], ['o', 4, null]].forEach(([c, col, bg]) => { const ce = rr.getCell(col); if (x[c] != null) ce.value = x[c]; ce.numFmt = fmtN; ce.font = { name: 'Aptos', size: 10, bold: true }; ce.alignment = { horizontal: 'center', vertical: 'middle' }; if (bg) ce.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } }; });
+      rr.getCell(5).value = { formula: `IFERROR((B${n}-C${n})/C${n},"")`, result: x.va == null ? '' : x.va }; rr.getCell(6).value = { formula: `IFERROR((B${n}-D${n})/D${n},"")`, result: x.vo == null ? '' : x.vo };
+      [5, 6].forEach(col => { const ce = rr.getCell(col); ce.numFmt = '0.00%'; ce.font = { name: 'Aptos', size: 10 }; ce.alignment = { horizontal: 'center', vertical: 'middle' }; });
+      rr.getCell(7).value = x.com || ''; rr.getCell(7).font = { name: 'Aptos', size: 10 }; rr.getCell(7).alignment = { horizontal: 'left', vertical: 'middle', wrapText: true };
+      rr.getCell(9).value = x.a != null ? 'OK' : 'NÃO'; rr.getCell(9).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFF00' } }; rr.getCell(9).font = { name: 'Aptos Display', size: 9, bold: true }; rr.getCell(9).alignment = { horizontal: 'center', vertical: 'middle' };
+      rr.getCell(10).value = x.auto && !x.man ? 'Automático: ' + x.src : (x.auto ? 'Automático com ajuste manual na RAR · ' : 'Informado na RAR · ') + x.src; rr.getCell(10).font = { name: 'Aptos Narrow', size: 10 }; rr.getCell(10).alignment = { vertical: 'middle', wrapText: true };
+      for (let col = 1; col <= 7; col++) rr.getCell(col).border = brd;
+      const good = { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFC6EFCE' } }, font: { color: { argb: 'FF006100' } } }, bad = { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFFFC7CE' } }, font: { color: { argb: 'FF9C0006' } } };
+      ws.addConditionalFormatting({ ref: `E${n}:F${n}`, rules: [{ type: 'cellIs', operator: 'greaterThan', formulae: ['0'], style: x.mm ? bad : good, priority: 1 }, { type: 'cellIs', operator: 'lessThan', formulae: ['0'], style: x.mm ? good : bad, priority: 2 }] });
+    });
+    const last = 6 + rows.length; ws.mergeCells(`A${last}:G${last}`); ws.getCell(`A${last}`).value = 'Outros indices como Ticket médio, carteira de clientes, % de bonificação'; ws.getCell(`A${last}`).font = { name: 'Segoe UI Emoji', size: 11 }; ws.getRow(last).height = 31.2;
+    const buf = await wb.xlsx.writeBuffer();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    a.download = `OPR_${(m.cliente || 'Cliente').split(/[ +(]/)[0]}_${MESES[r].toUpperCase()}_${y}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function oprPacote() {
+    const rows = oprDados().filter(x => x.a != null || x.b != null), y = M().caixa ? M().caixa.cur : M().ano;
+    if (!rows.length) return '';
+    return `\n[OPR - ONE PAGE REPORT] indicador: ${y} | ${y - 1} | orçado | var vs ${y - 1} | var vs orç\n` + rows.map(x => `${x.n.replace(/^[^\wÀ-ú]+/, '').trim()}: ${oprFmt(x.a, x.t) || '-'} | ${oprFmt(x.b, x.t) || '-'} | ${oprFmt(x.o, x.t) || '-'} | ${oprPct(x.va) || '-'} | ${oprPct(x.vo) || '-'}`).join('\n');
+  }
+  function oprResposta(txt) {
+    const mt = txt.match(/\[OPR\]\s*([\s\S]*?)(?=\n?\s*\[[A-Z_]+\]|$)/); if (!mt) return 0; let n = 0;
+    const nn = s => KND.norm ? KND.norm(s) : String(s).toLowerCase();
+    mt[1].split('\n').map(l => l.replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean).forEach(l => {
+      const ind = (l.match(/Indicador\s*:\s*([^|]*)/i) || [])[1], com = (l.match(/Coment[aá]rio\s*:\s*(.*)$/i) || [])[1]; if (!ind || !com) return;
+      const key = nn(ind.trim()), row = OPR_ROWS.find(x => { const k2 = nn(x.n.replace(/^[^\wÀ-ú]+/, '')); return k2 === key || k2.startsWith(key) || key.startsWith(k2.slice(0, 12)); });
+      if (!row) return; if (ST.opr.com[row.k] && !ST.opr.ia[row.k]) return; ST.opr.com[row.k] = com.trim(); ST.opr.ia[row.k] = true; n++;
+    });
+    if (n) oprSave(); return n;
   }
   function sOPR() {
     const L = oprBlocos(), m = M();
@@ -2083,7 +2218,7 @@ if (typeof module !== 'undefined') module.exports = Charts;
   function render() {
     pagina = 0;
     const m = M(); let h = '';
-    if (m.caixa) h += sCapa() + (window.KNDExtra ? window.KNDExtra(slide) : '') + sOPR() + sDestaques();
+    if (m.caixa) h += sCapa() + sOPRGrid() + sOPR() + sDestaques();
     if (m.fat) {
       h += sFatTotal() + sFatMensal();
       (m.fat.lista || ['Nacional', 'Serviço', 'Exportação', 'Intercompany', 'Devolução']).forEach((c, i) => { h += sFatCat(c, i); });
@@ -2100,6 +2235,7 @@ if (typeof module !== 'undefined') module.exports = Charts;
     $('#indice').innerHTML = Object.entries(secs).map(([sec, arr]) => `<div class="isec">${esc(sec)}</div>${arr.map(s => `<a href="#${s.id}">${esc(s.dataset.titulo)}</a>`).join('')}`).join('');
     document.querySelectorAll('[data-fca]').forEach(el => el.addEventListener('input', () => { ST.fca[el.dataset.fca] = el.innerText; }));
     document.querySelectorAll('[data-ed]').forEach(el => el.addEventListener('input', () => { ST.edit[el.dataset.ed] = el.innerHTML; }));
+    oprBind();
     if (document.body.classList.contains('apresentando')) irPara(atual);
   }
   function rerenderKeep() { const y = window.scrollY; render(); if (!document.body.classList.contains('apresentando')) window.scrollTo(0, y); }
@@ -2176,6 +2312,7 @@ if (typeof module !== 'undefined') module.exports = Charts;
       if (fl.length) { L.push(`Maiores desvios desfavoráveis (conta - gestor: orçado | realizado | var):`); fl.forEach(x => L.push(`${x.conta} - ${x.gestor}: ${n(x.or)} | ${n(x.re)} | ${n(x.d)}`)); }
     }
     if (m.bancos) { const t = m.bancos.total; L.push(`\n[SALDO BANCÁRIO] 01/01: ${n(t.ini[0])} | fim de ${MES3[r]}: ${n(t.fim[r])} | início de ${MES3[r]}: ${n(t.ini[r])}`); }
+    try { const op = oprPacote(); if (op) L.push(op); } catch (e) { }
     if (window.KNDPacoteExtra) { try { L.push(window.KNDPacoteExtra()); } catch (e) { } }
     return L.join('\n');
   }
@@ -2228,8 +2365,10 @@ DADOS:
     const t = $('#toast'); t.textContent = `✓ Análise do agente aplicada (${n} blocos) no OPR e nos Destaques`; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 3500);
   }
   function aplicarResposta(txt) {
+    if (/Você é analista financeiro sênior da KND/.test(txt) || /\bDADOS:\s*CLIENTE:/.test(txt)) return -1;
     if (window.KNDResposta) window.KNDResposta(txt);
-    const re = /\[(MANCHETE|RECEITA|CUSTOS_MARGEM|RESULTADO|CAIXA|FOCO|POSITIVOS|OFENSORES|PENDENCIAS)\]\s*([\s\S]*?)(?=\n?\s*\[(?:MANCHETE|RECEITA|CUSTOS_MARGEM|RESULTADO|CAIXA|FOCO|POSITIVOS|OFENSORES|PENDENCIAS|FCA|SWOT|BSC)\]|$)/g;
+    try { oprResposta(String(txt).replace(/```[a-z]*\n?/gi, '').replace(/\*\*/g, '')); } catch (e) { }
+    const re = /\[(MANCHETE|RECEITA|CUSTOS_MARGEM|RESULTADO|CAIXA|FOCO|POSITIVOS|OFENSORES|PENDENCIAS)\]\s*([\s\S]*?)(?=\n?\s*\[(?:MANCHETE|RECEITA|CUSTOS_MARGEM|RESULTADO|CAIXA|FOCO|POSITIVOS|OFENSORES|PENDENCIAS|FCA|SWOT|BSC|OPR)\]|$)/g;
     txt = String(txt).replace(/```[a-z]*\n?/gi, '');
     let m, n = 0; while ((m = re.exec(txt))) { ST.copilot[m[1]] = m[2].replace(/\*\*/g, '').trim(); n++; }
     if (n) Object.keys(ST.edit).forEach(k => { if (/^(opr|dest)-/.test(k)) delete ST.edit[k]; });
@@ -2406,7 +2545,7 @@ DADOS:
       if (/\[MANCHETE\]/.test(v)) return $('#cp-aplicar').click();
       $('#cp-msg').innerHTML = `<span class="alerta">O que foi colado não é a análise${v.length < 40 ? ` ("${esc(v)}")` : ''}. O botão de copiar do Copilot às vezes falha: na resposta do agente, selecione o texto com o mouse (do [MANCHETE] até o fim), aperte Ctrl+C e cole aqui de novo.</span>`;
     }, 50));
-    $('#cp-aplicar').onclick = () => { const n = aplicarResposta($('#cp-resposta').value); $('#cp-msg').textContent = n ? `✓ ${n} blocos aplicados ao OPR e aos Destaques.` : 'Não encontrei os marcadores [MANCHETE], [RECEITA]… na resposta.'; if (n) { rerenderKeep(); fecharEMostrar(n); } };
+    $('#cp-aplicar').onclick = () => { const n = aplicarResposta($('#cp-resposta').value); if (n === -1) { $('#cp-msg').textContent = 'Isto são os DADOS que vão para o agente, não a resposta dele. Cole no Copilot, aguarde a resposta e cole aqui o bloco que ele devolver.'; return; } $('#cp-msg').textContent = n ? `✓ ${n} blocos aplicados ao OPR e aos Destaques.` : 'Não encontrei os marcadores [MANCHETE], [RECEITA]… na resposta.'; if (n) { rerenderKeep(); fecharEMostrar(n); } };
     $('#btn-pdf').onclick = baixarPDF;
     // ditado do contexto: Chrome, Edge e Safari usam o reconhecimento de voz do navegador;
     // Brave, Opera e Firefox não têm esse serviço → usamos o ditado do próprio sistema (Windows + H / Mac: Fn Fn)
