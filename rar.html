@@ -195,7 +195,7 @@ body.apresentando main{padding-bottom:60px}
     <p class="hint">Vai junto com os números para o agente KND explicar as variações.</p>
     <h5 class="so-pronto">Sumário</h5><nav id="indice"></nav>
     <p class="hint">Os arquivos são lidos só neste navegador. Nada é enviado para a internet.</p>
-    <p class="hint" style="opacity:.7">Versão 12/11/2026 11:21</p>
+    <p class="hint" style="opacity:.7">Versão 01/12/2026 17:20 · OPR modelo Excel</p>
   </aside>
   <main>
     <div id="drop">
@@ -1808,7 +1808,7 @@ if (typeof module !== 'undefined') module.exports = Charts;
       ${box('MANCHETE', '📌', 'Headline mês')}${box('RECEITA', '💰', 'Receita')}
       ${box('CUSTOS_MARGEM', '📉', regOrc() === 'caixa' ? 'Custos e margem (caixa)' : 'Custos e margem (DRE)')}${box('RESULTADO', '📊', 'Resultado')}
       ${box('CAIXA', '💧', 'Caixa')}${box('FOCO', '⚠️', 'Foco diretoria ' + m.ano)}</div>
-      ${(() => { const pd = pendencias().filter(x => !/contexto/.test(x)); const ia = (ST.copilot.PENDENCIAS || '').replace(/^[-•*]\s*/gm, '').trim(); const txt = pd.length ? `Análise parcial – documentos ausentes: ${pd.join(', ')}.` : (ia && !/^nenhum/i.test(ia) ? ia : ''); return txt ? `<p class="pend">⚠ ${esc(txt)}</p>` : ''; })()}
+      ${(() => { const pd = pendencias().filter(x => !/contexto/.test(x)); let ia = (ST.copilot.PENDENCIAS || '').replace(/^[-•*]\s*/gm, '').trim(); if (ia.length > 400 || /DADOS:|\[DFC CAIXA/.test(ia)) ia = ''; const txt = pd.length ? `Análise parcial – documentos ausentes: ${pd.join(', ')}.` : (ia && !/^nenhum/i.test(ia) ? ia : ''); return txt ? `<p class="pend">⚠ ${esc(txt)}</p>` : ''; })()}
       <p class="hint no-print">Textos automáticos a partir dos números; ao aplicar a análise do agente KND, ela entra no lugar. Tudo pode ser editado clicando no texto.</p>`;
     return slide('opr', 'Abertura', `OPR – Resultados ${MESES[m.ref]} ${m.ano}${m.cliente ? ' | ' + m.cliente : ''}`, corpo, { tag: 'One Page Report' });
   }
