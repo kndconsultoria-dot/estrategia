@@ -253,6 +253,8 @@ const CAT=[
  ['Pessoas','Horas extras','num','menor','soma','OPER.HORAS_EXTRAS'],
  ['Pessoas','Turnover','pct','menor','media','OPER.TURNOVER'],
  ['Pessoas','Despesa com pessoal sobre a receita','pct','menor','media','=DRE.DESPESAS_COM_PESSOAL/DRE.RECEITAS']];
+const fmtIn=x=>{if(x===''||x==null)return '';const n=+x;return isNaN(n)?String(x):n.toLocaleString('pt-BR',{maximumFractionDigits:6})};
+const parseIn=t=>{t=String(t??'').trim().replace(/[R$\s%]/g,'');if(!t)return '';if(/,/.test(t))t=t.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');const n=parseFloat(t);return isFinite(n)?String(n):''};
 const nz=x=>x===''||x==null||isNaN(+x)?null:+x;
 function att(ind,meta,real){if(meta==null||real==null)return null;if(ind.pol==='maior')return meta===0?null:real/meta*100;return real===0?(meta>=0?150:null):meta/real*100}
 let CP=null;
@@ -265,6 +267,37 @@ function ytd(ind){const ms=MES.map((_,k)=>({i:k,...mv(ind,k)})).filter(m=>m.real
 const cap=x=>Math.max(0,Math.min(120,x));
 const avg=a=>{a=a.filter(x=>x!=null);return a.length?a.reduce((s,x)=>s+cap(x),0)/a.length:null};
 const objPerf=(p,o)=>{CP=p;return avg(p.ind.filter(i=>i.obj===o.id&&!i.pai).map(i=>ytd(i)?.att))};
+function diag(p){CP=p;const out=[],add=(nv,tipo,txt,o={})=>out.push({nv,tipo,txt,...o});const FN={F:'Força',W:'Fraqueza',O:'Oportunidade',T:'Ameaça'};
+  const mesesReal=MES.map((_,k)=>k).filter(k=>p.ind.some(i=>!kids(i).length&&nz(i.meses[k].real)!=null));const m=p.base?.months?.at(-1)??mesesReal.at(-1);
+  const tops=p.ind.filter(i=>!i.pai),hoje=new Date().toISOString().slice(0,10);
+  if(m!=null){
+    tops.forEach(i=>{const a=k=>{const e=mv(i,k);return att(i,e.meta,e.real)};const am=a(m),tol=i.tol??10,ob=p.obj.find(o=>o.id===i.obj);
+      const red=k=>{const x=a(k);return x!=null&&x<100-tol};
+      let seq=0;for(let k=m;k>=0&&red(k);k--)seq++;
+      if(seq>=3)add(3,'alerta',`${i.nome}: abaixo da meta há ${seq} meses seguidos (${pctT(am)} em ${MES[m]}). Tendência estrutural, não pontual.`,{ind:i.id,obj:ob?.id});
+      else if(seq===2)add(2,'alerta',`${i.nome}: 2º mês seguido abaixo da meta (${pctT(am)} em ${MES[m]}).`,{ind:i.id,obj:ob?.id});
+      else if(seq===1)add(2,'alerta',`${i.nome}: abaixo da meta em ${MES[m]} (${pctT(am)}).`,{ind:i.id,obj:ob?.id});
+      if(red(m)&&!i.fca[m]&&!kids(i).some(c=>c.fca[m]))add(2,'acao',`${i.nome} está vermelho em ${MES[m]} e sem FCA. Registre fato, causa e ação antes da RAR.`,{ind:i.id,m});
+      if(m>=2){const xs=[m-2,m-1,m].map(a);if(xs.every(x=>x!=null)&&xs[0]>xs[1]&&xs[1]>xs[2]&&!red(m))add(1,'alerta',`${i.nome}: atingimento caindo há 3 meses (${xs.map(x=>Math.round(x)+'%').join(' → ')}). Ainda no verde/amarelo, mas perdendo força.`,{ind:i.id})}
+      const ytdA=ytd(i)?.att;if(ytdA!=null&&ytdA>=125&&!red(m))add(1,'melhoria',`${i.nome}: ${pctT(ytdA)} da meta no acumulado. Meta pode estar pouco desafiadora; revise na próxima revisão do plano.`,{ind:i.id});
+      if(i.fc){const fcT=i.fc.vals.reduce((s,x)=>s+(x||0),0),mt=i.meses.reduce((s,x)=>s+(nz(x.meta)||0),0);if(i.cons==='soma'&&mt&&((i.pol==='maior'&&fcT<mt*0.97)||(i.pol==='menor'&&fcT>mt*1.03)))add(2,'alerta',`${i.nome}: o forecast revisado em ${MES[i.fc.mes]} indica fechar o ano ${i.pol==='maior'?'abaixo':'acima'} da meta (${fmt(fcT,i)} vs ${fmt(mt,i)}).`,{ind:i.id})}
+      Object.entries(i.fca).forEach(([k,f])=>{if(f.prazo&&f.prazo<hoje&&+k<m)add(1,'acao',`${i.nome}: ação do FCA de ${MES[k]} venceu em ${f.prazo.split('-').reverse().join('/')} ("${(f.acao||'').slice(0,60)}"). Confirme se foi feita.`,{ind:i.id})});
+    });
+    tops.filter(i=>!kids(i).length&&nz(i.meses[m].real)==null&&i.cod).forEach(i=>add(1,'melhoria',`${i.nome}: ligado à planilha (${i.cod}) mas sem realizado em ${MES[m]}. Confira o código.`,{ind:i.id}));
+    tops.filter(i=>MES.every((_,k)=>mv(i,k).meta==null)).forEach(i=>add(1,'melhoria',`${i.nome}: sem meta. Sem meta não há farol nem atingimento.`,{ind:i.id}));
+  }
+  p.obj.forEach(o=>{const is=p.ind.filter(i=>i.obj===o.id&&!i.pai);if(!is.length)add(2,'melhoria',`Objetivo "${o.nome}" não tem indicador. Não dá para medir se ele está sendo atingido.`,{obj:o.id});else if(is.length>5)add(1,'melhoria',`Objetivo "${o.nome}" tem ${is.length} indicadores. Considere manter 2 a 4 principais e mover o resto para subindicadores.`,{obj:o.id})});
+  p.persp.forEach(pe=>{if(!p.obj.some(o=>o.persp===pe.id))add(2,'melhoria',`Perspectiva "${pe.nome}" sem objetivos. O mapa fica desequilibrado; o BSC pede causa e efeito entre as perspectivas.`)});
+  const fin=p.persp.find(pe=>/financ/i.test(norm2(pe.nome)));if(fin){const outros=p.obj.filter(o=>o.persp!==fin.id).length,fo=p.obj.filter(o=>o.persp===fin.id).length;if(fo&&!outros)add(2,'melhoria','Só há objetivos financeiros. Inclua objetivos de clientes, processos e pessoas que expliquem como o resultado financeiro será alcançado.')}
+  const ligados=new Set(p.obj.flatMap(o=>o.swot||[]));p.swot.filter(x=>x.ativo&&(x.fator==='W'||x.fator==='T')&&peso(x)>=27&&!ligados.has(x.id)).sort((a,b)=>peso(b)-peso(a)).slice(0,4).forEach(x=>add(2,'melhoria',`${FN[x.fator]} "${x.nome}" (peso ${peso(x)}) não está ligada a nenhum objetivo do BSC. Um risco relevante sem resposta no plano.`,{sw:x.id}));
+  p.swot.filter(x=>x.ativo&&x.fator==='O'&&peso(x)>=27&&!ligados.has(x.id)).sort((a,b)=>peso(b)-peso(a)).slice(0,2).forEach(x=>add(1,'melhoria',`Oportunidade "${x.nome}" (peso ${peso(x)}) não é explorada por nenhum objetivo.`,{sw:x.id}));
+  const nv={alerta:0,acao:1,melhoria:2};return {m,itens:out.sort((a,b)=>b.nv-a.nv||nv[a.tipo]-nv[b.tipo])}}
+function diagCard(p){const D=diag(p),it=D.itens;if(!it.length)return `<div class="card" style="margin-bottom:14px"><b>Diagnóstico do plano</b> <span class="muted">· nenhum alerta. Indicadores no rumo e mapa bem estruturado.</span></div>`;
+  const ic={alerta:'⚠',acao:'✎',melhoria:'💡'},cor=n=>n>=3?'var(--W)':n===2?'#e0a800':'var(--sky)',grp=[['alerta','Alertas'],['acao','Ações pendentes'],['melhoria','Melhorias sugeridas']];const ab=S.diagOpen!==false;
+  return `<div class="card diag" style="margin-bottom:14px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:17px">Diagnóstico do plano${D.m!=null?' · '+MES[D.m]:''}</b>${grp.map(([t,n])=>{const c=it.filter(x=>x.tipo===t).length;return c?`<span class="chip" style="padding:3px 10px">${ic[t]} ${c} ${n.toLowerCase()}</span>`:''}).join('')}<button class="btn sm ghost" style="margin-left:auto" data-act="diagTog">${ab?'Recolher':'Ver tudo'}</button></div>
+   ${ab?grp.map(([t,n])=>{const L=it.filter(x=>x.tipo===t);return L.length?`<h4 style="margin:12px 0 4px">${ic[t]} ${n}</h4>${L.map(x=>`<div style="display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--line)"><span style="width:8px;height:8px;border-radius:50%;background:${cor(x.nv)};margin-top:7px;flex:none"></span><span style="flex:1;font-size:14px">${esc(x.txt)}</span>${x.ind?`<button class="btn sm" data-act="chInd" data-id="${x.ind}">Ver</button>`:x.obj?`<button class="btn sm" data-act="edOb" data-id="${x.obj}">Abrir</button>`:x.sw?`<button class="btn sm" data-act="editSw" data-id="${x.sw}">Abrir</button>`:''}</div>`).join('')}`:''}).join(''):''}</div>`}
+function diagObj(p,o){const D=S._diagC||diag(p);const n=D.itens.filter(x=>x.tipo!=='melhoria'&&(x.obj===o.id||p.ind.some(i=>i.id===x.ind&&i.obj===o.id))).length;return n?`<span class="ia" style="display:inline-block;width:auto;background:#fde8e8;border-color:#e08a8a;color:#9C0006">⚠ ${n}</span>`:''}
+function diagPacote(p){const D=diag(p);return D.itens.filter(x=>x.tipo==='alerta').slice(0,4).map(x=>'- '+x.txt.slice(0,140)).join('\n')}
 const perPerf=(p,pe)=>avg(p.obj.filter(o=>o.persp===pe.id).map(o=>objPerf(p,o)));
 const farol=(x,tol=10)=>x==null?'var(--line)':x>=100?'var(--F)':x>=100-tol?'#e0a800':'var(--W)';
 const pctT=x=>x==null?'—':Math.round(x)+'%';
@@ -435,9 +468,9 @@ bsc(){
   const p=plan(),tot=avg(p.persp.map(pe=>perPerf(p,pe)));
   return `<div class="head"><div><h1>Mapa estratégico</h1><p>Objetivos por perspectiva. O farol de cada objetivo é a média do atingimento acumulado dos seus indicadores.</p></div><div class="row" style="flex:none"><button class="btn" data-act="newPe">Nova perspectiva</button><button class="btn pri" data-act="newOb">Novo objetivo</button></div></div>
   <div class="vis"><b>Visão</b><span>${esc(p.filo.visao)||'<span style="opacity:.7">Defina a visão na tela Filosofia.</span>'}</span><b>Plano</b><span class="pill" style="--fc:${farol(tot)}"><span class="dot"></span>${pctT(tot)} de atingimento geral</span></div>
-  ${sugCard('bsc')}<div class="legend"><span class="pill" style="--fc:var(--F)"><span class="dot"></span>100% ou mais</span><span class="pill" style="--fc:#e0a800"><span class="dot"></span>dentro da tolerância</span><span class="pill" style="--fc:var(--W)"><span class="dot"></span>abaixo</span><span class="pill"><span class="dot"></span>sem dados</span></div>
+  ${(S._diagC=diag(p),diagCard(p))}${sugCard('bsc')}<div class="legend"><span class="pill" style="--fc:var(--F)"><span class="dot"></span>100% ou mais</span><span class="pill" style="--fc:#e0a800"><span class="dot"></span>dentro da tolerância</span><span class="pill" style="--fc:var(--W)"><span class="dot"></span>abaixo</span><span class="pill"><span class="dot"></span>sem dados</span></div>
   ${p.persp.map((pe,ix)=>{const v=perPerf(p,pe),os=p.obj.filter(o=>o.persp===pe.id);return `<section class="prow"><div class="plab"><h3>${esc(pe.nome)}</h3><span class="pill" style="--fc:${farol(v)}"><span class="dot"></span>${pctT(v)}</span><div class="ptools"><button class="btn ghost" data-act="mvPe" data-id="${pe.id}" data-d="-1" ${ix?'':'disabled'} aria-label="Subir">↑</button><button class="btn ghost" data-act="mvPe" data-id="${pe.id}" data-d="1" ${ix<p.persp.length-1?'':'disabled'} aria-label="Descer">↓</button><button class="btn ghost" data-act="edPe" data-id="${pe.id}">Renomear</button></div></div>
-  <div class="objs">${os.map(o=>{const x=objPerf(p,o),n=p.ind.filter(i=>i.obj===o.id&&!i.pai).length;return `<button class="obj" style="--fc:${farol(x)}" data-act="edOb" data-id="${o.id}">${esc(o.nome)}<span class="pill" style="--fc:${farol(x)}"><span class="dot"></span>${pctT(x)}</span><small>${n} indicador(es) · ${o.swot.length} item(ns) da SWOT</small></button>`}).join('')}<button class="obj newo" data-act="newOb" data-pe="${pe.id}">+ Objetivo</button></div></section>`}).join('')}`;
+  <div class="objs">${os.map(o=>{const x=objPerf(p,o),n=p.ind.filter(i=>i.obj===o.id&&!i.pai).length;return `<button class="obj" style="--fc:${farol(x)}" data-act="edOb" data-id="${o.id}">${esc(o.nome)}${diagObj(p,o)}<span class="pill" style="--fc:${farol(x)}"><span class="dot"></span>${pctT(x)}</span><small>${n} indicador(es) · ${o.swot.length} item(ns) da SWOT</small></button>`}).join('')}<button class="obj newo" data-act="newOb" data-pe="${pe.id}">+ Objetivo</button></div></section>`}).join('')}`;
 },
 ind(){
   const p=plan(),cell=(i,m)=>{const mm=mv(i,m),a=att(i,mm.meta,mm.real),f=i.fca[m];return `<td><button class="mc ${a!=null?'has':''}" style="--fcb:${a!=null?farol(a,i.tol):'transparent'}" data-act="fca" data-id="${i.id}" data-m="${m}" title="${MES[m]}: meta ${esc(fmt(mm.meta,i))}, realizado ${esc(fmt(mm.real,i))}${f?' · FCA registrado':''}">${a!=null?Math.round(a):''}${f?'<span class="fx">F</span>':''}</button></td>`};
@@ -555,11 +588,11 @@ function indModal(id,o,pai){const p=plan(),c=cli(),i=id?p.ind.find(x=>x.id===id)
   ${ks.length?`<div class="card" style="padding:10px 12px;background:var(--sea);border:0"><b>Indicador mestre.</b> Meta e realizado são calculados pelos componentes: ${ks.map(k=>`${k.sinal==='-'?'−':'+'} ${esc(k.nome)}`).join(' ')}</div>`:''}
   <div><label for="iCod">Código na planilha padrão (preenchimento automático no fechamento)</label><input id="iCod" list="codeList" value="${esc(i.cod)}" placeholder="Ex.: FAT.TOTAL_LIQUIDO ou =DRE.EBITDA/DRE.RECEITAS" ${ks.length?'disabled':''}><datalist id="codeList">${[...new Map((p.codes||[]).map(x=>[x.code,x])).values()].slice(0,800).map(x=>`<option value="${esc(x.code)}">${esc(x.desc)}</option>`).join('')}</datalist>${p.codes?.length?'<p class="note" style="margin:4px 0 0">Comece a digitar para ver os códigos da última planilha importada.</p>':''}</div>
   <div><div class="row" style="align-items:center;margin-bottom:8px"><label style="margin:0">Metas e realizado${ks.length?' (realizado calculado pelos componentes; a meta pode ser do mestre)':''}</label><button class="btn sm" data-act="fillMeta" style="flex:none">Repetir meta de jan em todos os meses</button></div>
-  <div class="mgrid"><span class="h">Mês</span><span class="h">Meta</span><span class="h">Realizado</span><span class="h">%</span><span class="h">FCA</span>${MES.map((m,k)=>{const e=ks.length?mv(i,k):null,a=ks.length?att(i,e.meta,e.real):att(i,nz(i.meses[k].meta),nz(i.meses[k].real));return `<span>${m}</span><input type="number" step="any" id="mt${k}" value="${esc(ks.length?(e.meta??''):i.meses[k].meta)}" aria-label="Meta ${m}" ${ks.length&&ks.some(c=>c.meses.some(x=>x.meta!==''))?'disabled':''}><input type="number" step="any" id="rl${k}" value="${esc(ks.length?(e.real??''):i.meses[k].real)}" aria-label="Realizado ${m}" ${ks.length?'disabled':''}><span class="pill" style="--fc:${farol(a,i.tol)}"><span class="dot"></span>${a==null?'':Math.round(a)}</span><span>${i.fca[k]?'F':''}</span>`}).join('')}</div></div>`,
+  <div class="mgrid"><span class="h">Mês</span><span class="h">Meta</span><span class="h">Realizado</span><span class="h">%</span><span class="h">FCA</span>${MES.map((m,k)=>{const e=ks.length?mv(i,k):null,a=ks.length?att(i,e.meta,e.real):att(i,nz(i.meses[k].meta),nz(i.meses[k].real));return `<span>${m}</span><input type="text" inputmode="decimal" class="numbr" id="mt${k}" value="${esc(fmtIn(ks.length?(e.meta??''):i.meses[k].meta))}" aria-label="Meta ${m}" ${ks.length&&ks.some(c=>c.meses.some(x=>x.meta!==''))?'disabled':''}><input type="text" inputmode="decimal" class="numbr" id="rl${k}" value="${esc(fmtIn(ks.length?(e.real??''):i.meses[k].real))}" aria-label="Realizado ${m}" ${ks.length?'disabled':''}><span class="pill" style="--fc:${farol(a,i.tol)}"><span class="dot"></span>${a==null?'':Math.round(a)}</span><span>${i.fca[k]?'F':''}</span>`}).join('')}</div></div>`,
   `${id?`<span class="row" style="flex:none"><button class="btn" data-act="delInd" data-id="${id}">Excluir</button><button class="btn" data-act="addKid" data-id="${id}">+ Componente</button></span>`:'<span></span>'}<button class="btn pri" data-act="saveInd" data-id="${id||''}">Salvar</button>`);render()}
 function fcaModal(id,m){const p=plan(),i=p.ind.find(x=>x.id===id),mm=i.meses[m],e=mv(i,m),a=att(i,e.meta,e.real);
   const f=i.fca[m]||{fato:e.real!=null?`Realizado ${fmt(e.real,i)} vs meta ${fmt(e.meta,i)} em ${MES[m]} (${pctT(a)}).`:'',causa:'',acao:'',resp:'',prazo:''};
-  const hk=kids(i).length;S.modal=()=>dlg(`FCA · ${i.nome} · ${MES[m]}`,`<div class="row"><div><label for="xM">Meta de ${MES[m]}</label><input id="xM" type="number" step="any" value="${esc(hk?(e.meta??''):mm.meta)}" ${hk?'disabled':''}></div><div><label for="xR">Realizado de ${MES[m]}</label><input id="xR" type="number" step="any" value="${esc(hk?(e.real??''):mm.real)}" ${hk?'disabled':''}></div></div>
+  const hk=kids(i).length;S.modal=()=>dlg(`FCA · ${i.nome} · ${MES[m]}`,`<div class="ch" style="margin:-4px 0 4px">${chartSVG(i,'mes')}<button class="btn sm" style="margin-top:6px" data-act="chInd" data-id="${i.id}">Ver gráfico completo</button></div><div class="row"><div><label for="xM">Meta de ${MES[m]}</label><input id="xM" type="text" inputmode="decimal" class="numbr" value="${esc(fmtIn(hk?(e.meta??''):mm.meta))}" ${hk?'disabled':''}></div><div><label for="xR">Realizado de ${MES[m]}</label><input id="xR" type="text" inputmode="decimal" class="numbr" value="${esc(fmtIn(hk?(e.real??''):mm.real))}" ${hk?'disabled':''}></div></div>
   <div><label for="xF">Fato</label><textarea id="xF" rows="2">${esc(f.fato)}</textarea></div><div><label for="xC">Causa</label><textarea id="xC" rows="2">${esc(f.causa)}</textarea></div><div><label for="xA">Ação</label><textarea id="xA" rows="2">${esc(f.acao)}</textarea></div>
   <div class="row"><div><label for="xP">Responsável (opcional)</label><input id="xP" value="${esc(f.resp)}"></div><div><label for="xD">Prazo (opcional)</label><input id="xD" type="date" value="${esc(f.prazo)}"></div></div><p class="note" style="margin:0">O FCA fica gravado no mês do indicador e vai junto para a RAR.</p>`,
   `${i.fca[m]?`<button class="btn" data-act="delFca" data-id="${id}" data-m="${m}">Excluir FCA</button>`:'<span></span>'}<button class="btn pri" data-act="saveFca" data-id="${id}" data-m="${m}">Salvar</button>`);render()}
@@ -772,6 +805,7 @@ function pacoteExtra(){const p=plan();CP=p;const m=p.base?.months.at(-1);if(m==n
   L.push(`\n[ESTRATÉGIA DO CLIENTE - INDICADORES DO PLANO ${p.ano}] indicador: real ${MES[m]} | meta ${MES[m]} | % mês | % acumulado`);
   const tops=p.ind.filter(i=>!i.pai);tops.forEach(i=>{const e=mv(i,m),y=ytd(i);L.push(`${i.nome}: ${fmt(e.real,i)} | ${fmt(e.meta,i)} | ${n2(att(i,e.meta,e.real))}% | ${n2(y?.att)}%`)});
   L.push(`[MAPA BSC] perspectiva > objetivo (% atingimento)`);p.persp.forEach(pe=>{const os=p.obj.filter(o=>o.persp===pe.id);if(os.length)L.push(`${pe.nome}: ${os.map(o=>`${o.nome} (${n2(objPerf(p,o))}%)`).join('; ')}`)});
+  {const dg=diagPacote(p);if(dg)L.push(`[ALERTAS DO PLANO]\n${dg}`)}
   const sw=f=>p.swot.filter(x=>x.fator===f&&x.ativo).sort((a,b)=>peso(b)-peso(a)).slice(0,4).map(x=>x.nome).join('; ');L.push(`[SWOT] Forças: ${sw('F')} | Fraquezas: ${sw('W')} | Oportunidades: ${sw('O')} | Ameaças: ${sw('T')}`);
   L.push(`Responda também os blocos [FCA], [SWOT] e [BSC] no formato das instruções (com "|"; nomes de indicadores exatamente como acima).`);
   return L.join('\n')}
@@ -840,11 +874,11 @@ function act(a,d){
   case 'newInd':if(!p.obj.length){S.view='bsc';obModal();break}indModal(null,d.o);break;
   case 'edInd':indModal(d.id);break;
   case 'fillMeta':{const a=v('mt0');MES.forEach((_,k)=>{document.getElementById('mt'+k).value=a});break}
-  case 'saveInd':{const n=v('iN').trim();if(!n){document.getElementById('iN').focus();break}const base=d.id?p.ind.find(x=>x.id===d.id):newInd();const hk=d.id&&kids(base).length;const pai=v('iPai');Object.assign(base,{nome:n,obj:pai?(p.ind.find(x=>x.id===pai)?.obj||v('iO')):v('iO'),pai,sinal:v('iSg'),tipo:v('iT'),pol:v('iPo'),cons:v('iC'),divisao:v('iD'),empresa:v('iE'),tol:+v('iTo')||0});if(!hk){base.cod=v('iCod').trim();base.meses=MES.map((_,k)=>({meta:v('mt'+k),real:v('rl'+k)}))}else if(!document.getElementById('mt0').disabled){base.meses=MES.map((_,k)=>({meta:v('mt'+k),real:base.meses[k].real}))}if(!d.id)p.ind.push(base);const syncObj=x=>kids(x).forEach(k=>{k.obj=x.obj;syncObj(k)});syncObj(base);S.modal=null;save();break}
+  case 'saveInd':{const n=v('iN').trim();if(!n){document.getElementById('iN').focus();break}const base=d.id?p.ind.find(x=>x.id===d.id):newInd();const hk=d.id&&kids(base).length;const pai=v('iPai');Object.assign(base,{nome:n,obj:pai?(p.ind.find(x=>x.id===pai)?.obj||v('iO')):v('iO'),pai,sinal:v('iSg'),tipo:v('iT'),pol:v('iPo'),cons:v('iC'),divisao:v('iD'),empresa:v('iE'),tol:+v('iTo')||0});if(!hk){base.cod=v('iCod').trim();base.meses=MES.map((_,k)=>({meta:parseIn(v('mt'+k)),real:parseIn(v('rl'+k))}))}else if(!document.getElementById('mt0').disabled){base.meses=MES.map((_,k)=>({meta:parseIn(v('mt'+k)),real:base.meses[k].real}))}if(!d.id)p.ind.push(base);const syncObj=x=>kids(x).forEach(k=>{k.obj=x.obj;syncObj(k)});syncObj(base);S.modal=null;save();break}
   case 'addKid':{const n=v('iN').trim();if(n){const base=p.ind.find(x=>x.id===d.id);base.nome=n}indModal(null,null,d.id);break}
   case 'delInd':p.ind.forEach(x=>{if(x.pai===d.id)x.pai=''});p.ind=p.ind.filter(x=>x.id!==d.id);S.modal=null;save();break;
   case 'fca':fcaModal(d.id,+d.m);break;
-  case 'saveFca':{const i=p.ind.find(x=>x.id===d.id),m=+d.m;if(!kids(i).length)i.meses[m]={meta:v('xM'),real:v('xR')};const f={fato:v('xF').trim(),causa:v('xC').trim(),acao:v('xA').trim(),resp:v('xP').trim(),prazo:v('xD')};if(f.causa||f.acao||(i.fca[m]&&f.fato))i.fca[m]=f;S.modal=null;save();break}
+  case 'saveFca':{const i=p.ind.find(x=>x.id===d.id),m=+d.m;if(!kids(i).length)i.meses[m]={meta:parseIn(v('xM')),real:parseIn(v('xR'))};const f={fato:v('xF').trim(),causa:v('xC').trim(),acao:v('xA').trim(),resp:v('xP').trim(),prazo:v('xD')};if(f.causa||f.acao||(i.fca[m]&&f.fato))i.fca[m]=f;S.modal=null;save();break}
   case 'delFca':delete p.ind.find(x=>x.id===d.id).fca[+d.m];S.modal=null;save();break;
   case 'catalog':if(!p.obj.length){S.view='bsc';obModal();break}catModal();break;
   case 'addCat':{const o=v('cO');document.querySelectorAll('.ck:checked').forEach(x=>{const c=CAT[+x.value];p.ind.push({...newInd(o),nome:c[1],tipo:c[2],pol:c[3],cons:c[4],cod:c[5]})});S.modal=null;S.view='ind';save();break}
@@ -874,6 +908,7 @@ function act(a,d){
     p.ind.filter(x=>x.pai===keep.id).forEach(x=>rmTree(x.id));ms.slice(1).forEach(m=>rmTree(m.id));
     dp.forEach(x=>p.ind.push({...newInd(keep.obj),nome:x.nome,pai:keep.id,sinal:'+',tipo:'brl',pol:x.neg?'menor':'maior',cons:'soma',cod:x.cod,empresa:''}));
     const ap=I.antParsed,af=I.antFile;runImp(I.file,I.parsed);if(ap){S.imp.antParsed=ap;S.imp.antFile=af}save();break}
+  case 'diagTog':S.diagOpen=S.diagOpen===false;render();break;
   case 'goFechImp':S.view='fech';render();break;
   case 'useRaw':readFiles(S.raw[c.id]);break;
   case 'navTog':document.body.classList.toggle('navopen');break;
@@ -919,6 +954,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.act==='closeBg'&&e.target!==t)return;
   act(t.dataset.act==='closeBg'?'close':t.dataset.act,t.dataset);
 });
+document.addEventListener('focusout',e=>{const t=e.target;if(t.classList?.contains('numbr')){const n=parseIn(t.value);if(n!=='')t.value=fmtIn(n)}});
 document.addEventListener('change',e=>{
   if(e.target.id==='selCli'){S.cli=e.target.value;S.plan=null;render()}
   if(e.target.id==='selPlan'){S.plan=e.target.value;render()}
@@ -936,7 +972,7 @@ document.addEventListener('drop',e=>{const d=e.target.closest?.('#drop');if(d){e
 document.addEventListener('contextmenu',e=>{const t=e.target.closest('[data-act=fca]');if(t){e.preventDefault();act('fca',t.dataset)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('rarfull')){document.body.classList.remove('rarfull');return}if(S.present!=null){if(e.key==='ArrowRight'||e.key===' '){act('presNext',{});return}if(e.key==='ArrowLeft'){act('presPrev',{});return}if(e.key==='Escape'){act('presEnd',{});return}}if(e.key==='Escape'&&S.modal){S.modal=null;render()}});
 async function boot(){if(SERVER){try{const {data}=await sb.auth.getSession();if(data.session)await loadServer(data.session.user.id)}catch(e){S.lerr='Não consegui conectar ao servidor: '+e.message}}render()}
-window.__knd={pacoteExtra,respostaAgente,chartSVG,readFiles,oprGridHTML,antArr,rarSnapshot,arcSave,rarSlides,rarPptx,bench,exportJSON,importJSON,adaptKND,seed,peso,score,sum,ytd,objPerf,att,parseSheet,evalExpr,runImp,S,db:()=>db,plan:()=>plan(),render:()=>render()};
+window.__knd={parseIn,fmtIn,pacoteExtra,respostaAgente,chartSVG,readFiles,oprGridHTML,antArr,rarSnapshot,arcSave,rarSlides,rarPptx,bench,exportJSON,importJSON,adaptKND,seed,peso,score,sum,ytd,objPerf,att,parseSheet,evalExpr,runImp,S,db:()=>db,plan:()=>plan(),render:()=>render()};
 boot();
 }
 </script>
