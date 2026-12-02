@@ -195,7 +195,7 @@ body.apresentando main{padding-bottom:60px}
     <p class="hint">Vai junto com os números para o agente KND explicar as variações.</p>
     <h5 class="so-pronto">Sumário</h5><nav id="indice"></nav>
     <p class="hint">Os arquivos são lidos só neste navegador. Nada é enviado para a internet.</p>
-    <p class="hint" style="opacity:.7">Versão 01/12/2026 17:40 · OPR modelo Excel</p>
+    <p class="hint" style="opacity:.7">Versão 02/12/2026 · OPR + Narrador</p>
   </aside>
   <main>
     <div id="drop">
@@ -2218,7 +2218,7 @@ if (typeof module !== 'undefined') module.exports = Charts;
   function render() {
     pagina = 0;
     const m = M(); let h = '';
-    if (m.caixa) h += sCapa() + sOPRGrid() + sOPR() + sDestaques();
+    if (m.caixa) h += sCapa() + (window.KNDContexto ? (window.KNDContexto(slide) || '') : '') + sOPRGrid() + sOPR() + sDestaques();
     if (m.fat) {
       h += sFatTotal() + sFatMensal();
       (m.fat.lista || ['Nacional', 'Serviço', 'Exportação', 'Intercompany', 'Devolução']).forEach((c, i) => { h += sFatCat(c, i); });
